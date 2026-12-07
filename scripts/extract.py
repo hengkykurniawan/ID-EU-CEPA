@@ -115,7 +115,7 @@ def main():
         'No validated line-level COMEXT/BPS joins or classification concordances are currently published.',
         'Scenario years are relative to entry into force; no legal calendar start date is assumed.',
     ]
-    coverage={j:{'expected':None,'observed':sum(r['jurisdiction']==j for r in rows),'verified':False} for j in ['EU','ID']}
+    coverage={j:{'expected':9755 if j=='EU' else None,'observed':sum(r['jurisdiction']==j for r in rows),'verified':False} for j in ['EU','ID']}
     clean_sources=[{k:v for k,v in s.items() if k!='sample'}|{'title':s['id']} for s in acquisition]
     dataset={'schemaVersion':1,'generatedAt':datetime.now(timezone.utc).isoformat(),'status':'extracted-unverified',
              'rows':rows,'trade':[],'sources':clean_sources,'coverage':coverage,'limitations':limits}
@@ -124,6 +124,12 @@ def main():
              'nonAdValorem':sum(r['base'] is None for r in rows),'stageCounts':dict(collections.Counter(r['stage'] for r in rows)),
              'complete':False,'limitations':limits}
     (PUBLIC/'quality.json').write_text(json.dumps(quality,ensure_ascii=False,indent=2),encoding='utf-8')
+    # Small review packet allows inspection without moving the whole multi-megabyte dataset.
+    wanted=['09011100','09012100','15111000','18040000','64039998','87032370','22071000','01012100']
+    diagnostics={'samples':[r for r in rows if r['code'] in wanted],
+                 'reviewRows':[r for r in rows if r['review']=='review'],
+                 'firstLast':{j:[r for r in rows if r['jurisdiction']==j][:2]+[r for r in rows if r['jurisdiction']==j][-2:] for j in ['EU','ID']}}
+    (PUBLIC/'extraction-review.json').write_text(json.dumps(diagnostics,ensure_ascii=False,indent=2),encoding='utf-8')
     (ROOT/'DATA_QUALITY_REPORT.md').write_text('# Data quality and coverage\n\nGenerated '+dataset['generatedAt']+'\n\n**Release status: incomplete research preview.**\n\n'
         +'| Jurisdiction | Extracted tariff rows | Official expected count | Independently verified |\n|---|---:|---|---|\n'
         +'\n'.join(f'| {j} | {coverage[j]["observed"]} | Pending | No |' for j in coverage)

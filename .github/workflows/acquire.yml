@@ -1,7 +1,7 @@
 name: Acquire official CEPA sources
 on:
   push:
-    paths: ['scripts/acquire.py', 'scripts/extract.py', '.github/workflows/acquire.yml']
+    paths: ['scripts/acquire.py', 'scripts/extract.py', 'scripts/acquire_trade.py', '.github/workflows/acquire.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -20,6 +20,7 @@ jobs:
       - run: pip install pypdf==6.1.1
       - run: python scripts/acquire.py
       - run: python scripts/extract.py
+      - run: python scripts/acquire_trade.py
       - uses: actions/upload-artifact@v4
         with:
           name: official-source-audit
@@ -29,6 +30,6 @@ jobs:
         run: |
           git config user.name 'cepa-data-bot'
           git config user.email 'cepa-data-bot@users.noreply.github.com'
-          git add public/data/acquisition.json public/data/observatory.json public/data/quality.json DATA_QUALITY_REPORT.md
+          git add public/data/acquisition.json public/data/observatory.json public/data/quality.json public/data/extraction-review.json public/data/trade-observations.json public/data/trade-acquisition.json DATA_QUALITY_REPORT.md
           git diff --cached --quiet || git commit -m 'data: record official source acquisition and diagnostics'
           git push

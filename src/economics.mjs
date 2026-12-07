@@ -6,10 +6,11 @@ export function scheduledRate(row, year) {
   if (!Number.isInteger(year) || year < 0 || year > 15) throw Error('Year must be an integer from 0 to 15');
   if (row.review !== 'parsed' && row.review !== 'verified') return null;
   if (row.stage === 'A') return 0;
-  if (!numeric(row.base)) return null;
-  if (row.stage === 'B5 50') return year < 5 ? row.base / 2 : 0;
-  if (row.stage === 'MOP 50') return year < 15 ? row.base : row.base / 2;
   const end = STAGES[row.stage];
+  if ((end !== undefined && year >= end) || (row.stage === 'B5 50' && year >= 5)) return 0;
+  if (!numeric(row.base)) return null;
+  if (row.stage === 'B5 50') return Math.floor((row.base / 2 + 1e-10)*10)/10;
+  if (row.stage === 'MOP 50') return year < 15 ? row.base : Math.floor((row.base / 2 + 1e-10)*10)/10;
   if (end === undefined) return null;
   // Annex 2-A §7: round down to a tenth. A small epsilon only corrects FP representation.
   return Math.floor((row.base * Math.max(0, end - year) / (end + 1) + 1e-10) * 10) / 10;

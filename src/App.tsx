@@ -1,7 +1,7 @@
 import {useCallback,useEffect,useMemo,useState} from 'react';
 import {dictionary,members,modules,sources} from './catalog';
 import {filterRows,validateDataset,compare,summary} from './economics.mjs';
-import type {Dataset,TariffLine,Baseline} from './types';
+import type {Dataset,TariffLine,Baseline,Source} from './types';
 import TariffTable from './TariffTable';
 import {Metrics,Evolution,Distribution,Coverage,Sectors,Commodity,Trade,Impact} from './Analytics';
 import {Methodology,Origin,Regulation,NonTariff} from './Research';
@@ -21,9 +21,9 @@ export default function App() {
   useEffect(()=>{const onHash=()=>{setModule(location.hash.slice(1)||'dashboard');setNav(false);};window.addEventListener('hashchange',onHash);return()=>window.removeEventListener('hashchange',onHash);},[]);
   useEffect(()=>{document.documentElement.lang=lang;document.documentElement.dataset.theme=dark?'dark':'light';try{localStorage.setItem('cepa-lang',lang);localStorage.setItem('cepa-theme',dark?'dark':'light');}catch{}},[lang,dark]);
   useEffect(()=>{const controller=new AbortController();fetch(`${import.meta.env.BASE_URL}data/observatory.json`,{signal:controller.signal}).then(r=>{if(!r.ok)throw Error(`HTTP ${r.status}: data/observatory.json`);return r.json();}).then(j=>setDataset(validateDataset(j) as Dataset)).catch(e=>{if(e.name!=='AbortError')setLoadError(String(e));}).finally(()=>setLoading(false));return()=>controller.abort();},[]);
-  const directionRows=useMemo(()=>filterRows(dataset.rows,{direction}),[dataset.rows,direction]);
-  const groups=useMemo(()=>{const map=new Map<string,string>();directionRows.forEach(r=>{const code=r.code.slice(0,level);if(!map.has(code))map.set(code,level===8?r.description:(r.hierarchy||r.description));});return [...map].sort(([a],[b])=>a.localeCompare(b));},[directionRows,level]);
-  const rows=useMemo(()=>filterRows(dataset.rows,{direction,query,prefix,change,baseline,year}),[dataset.rows,direction,query,prefix,change,baseline,year]);
+  const directionRows=useMemo<TariffLine[]>(()=>filterRows(dataset.rows,{direction}),[dataset.rows,direction]);
+  const groups=useMemo(()=>{const map=new Map<string,string>();directionRows.forEach(r=>{const code=r.code.slice(0,level);if(!map.has(code))map.set(code,level===8?r.description:`HS${level} ${code}`);});return [...map].sort(([a],[b])=>a.localeCompare(b));},[directionRows,level]);
+  const rows=useMemo<TariffLine[]>(()=>filterRows(dataset.rows,{direction,query,prefix,change,baseline,year}),[dataset.rows,direction,query,prefix,change,baseline,year]);
   const selected=rows.find(r=>r.id===selectedId)||rows[0]||null;
   const trades=useMemo(()=>dataset.trade.filter(r=>r.direction===direction&&r.reporter===member&&r.year===tradeYear),[dataset.trade,direction,member,tradeYear]);
   const p={rows,baseline,year,dark,t,id};
@@ -60,6 +60,6 @@ export default function App() {
   </main></div></div>;
 }
 function SourceList({dataset,id}:{dataset:Dataset;id:boolean}) {
-  const all=[...dataset.sources,...sources.filter(s=>!dataset.sources.some(x=>x.id===s.id))];
+  const all:Source[]=[...dataset.sources,...sources.filter(s=>!dataset.sources.some(x=>x.id===s.id))];
   return <section className="panel sources"><h2>{id?'Sumber dan jejak audit':'Sources and audit trail'}</h2><div className="table-scroll"><table><thead><tr>{(id?['Sumber','Status','Tanggal pengambilan','Hash SHA-256']:['Source','Status','Retrieved','SHA-256']).map(s=><th key={s}>{s}</th>)}</tr></thead><tbody>{all.map(s=><tr key={s.id}><td><a href={s.url} target="_blank" rel="noreferrer">{s.title} ↗</a>{s.error&&<small>{s.error}</small>}</td><td>{s.status}</td><td>{s.retrieved_at?.slice(0,10)||'—'}</td><td className="hash">{s.sha256||'—'}</td></tr>)}</tbody></table></div></section>;
 }
