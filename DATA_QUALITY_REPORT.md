@@ -1,22 +1,20 @@
 # Data quality and coverage
 
-Generated 2026-12-07T18:22:59.031214+00:00
+**Research preview: legal and external nomenclature verification remain incomplete.**
 
-**Release status: incomplete research preview.**
+| Jurisdiction | Dataset lines | Independently counted PDF lines | PDF inventory passed |
+|---|---:|---:|---|
+| EU | 9755 | 0 | False |
+| ID | 11419 | 11419 | True |
 
-| Jurisdiction | Extracted tariff rows | Official expected count | Independently verified |
-|---|---:|---|---|
-| EU | 9755 | Pending | No |
-| ID | 11419 | Pending | No |
-
-Duplicate/split codes: 0. Rows requiring review: 8. Non-ad-valorem or unresolved base duties: 1074.
+Reviewed duty continuations repaired: 8. Remaining flagged rows: 0.
 
 - Full official Council PDFs acquired where reachable; extraction is automated and not independently certified.
-- Official expected line counts and independent nomenclature reconciliation are pending.
 - Historical GSP and current MFN observations are not ingested. Agreement base rates are not substitutes.
 - Specific, compound, entry-price and TRQ duties remain raw; conditional duties are not converted to ad valorem equivalents.
 - Product-specific origin rules require reading Annex 3-B; no automatic origin eligibility determination.
 - No validated line-level COMEXT/BPS joins or classification concordances are currently published.
 - Scenario years are relative to entry into force; no legal calendar start date is assumed.
+- PDF inventory is checked independently; external CN/BTKI code-list reconciliation and legal applicability remain separate checks.
 
-See `public/data/quality.json` for machine-readable source diagnostics and `public/data/acquisition.json` for PDF hashes and retrieval dates.
+Machine-readable evidence: public/data/validation.json.
