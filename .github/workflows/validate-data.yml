@@ -7,7 +7,7 @@ permissions:
   contents: write
   actions: read
 concurrency:
-  group: acquisition
+  group: cepa-verification-v2
   cancel-in-progress: false
 jobs:
   audit:
