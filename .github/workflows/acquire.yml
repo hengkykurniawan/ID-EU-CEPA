@@ -20,6 +20,10 @@ jobs:
       - run: pip install pypdf==6.1.1
       - run: python scripts/acquire.py
       - run: python scripts/extract.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/retain-coverage.mjs
       - run: python scripts/acquire_trade.py
       - run: python scripts/enrich.py --trade public/data/trade-observations.json
       - uses: actions/upload-artifact@v4

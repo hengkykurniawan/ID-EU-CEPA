@@ -39,6 +39,7 @@ jobs:
               await github.rest.repos.createOrUpdateFileContents({...context.repo,path:'package-lock.json',message:'build: lock npm dependency graph',content:fs.readFileSync('package-lock.json').toString('base64')});
             }
       - run: npm test
+      - run: node scripts/retain-coverage.mjs
       - run: npm run build
       - name: Validate published data
         run: node scripts/validate.mjs
@@ -60,6 +61,7 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: build
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
