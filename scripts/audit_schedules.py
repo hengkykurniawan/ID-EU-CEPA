@@ -2,12 +2,14 @@
 import collections,hashlib,json,re
 from pathlib import Path
 import pymupdf
+from datetime import datetime, timezone
+from report_quality import refresh_reports, schedule_fingerprint
 
 ROOT=Path(__file__).resolve().parents[1]
 PUBLIC=ROOT/'public'/'data'
 RAW=ROOT/'data'/'raw'
 CODE=re.compile(r'^(?:\d{8}|\d{4}\s+\d{2}\s+\d{2})$')
-SIMPLE=re.compile(r'(\d+(?:[.,]\d+)?)\s*%?\s+(B5\s+50|MOP\s+50|B3|B5|B7|A|C|D|X)\s*\*?$',re.I)
+SIMPLE=re.compile(r'(\d+(?:[.,]\d+)?)\s*%?\s+(TRQ-[A-Z]+(?:\s*/\s*B5)?|B5\s+50|MOP\s+50|B3|B5|B7|A|C|D|X)\s*\*?$',re.I)
 
 def rate_checks(path,rows):
     lookup={(r['code'],r['page']):r for r in rows if r['base'] is not None}
@@ -89,9 +91,10 @@ def main():
         subset=[a for a in audits if a['jurisdiction']==jur]
         data['coverage'][jur]['extractionVerified']=all(a['passed'] for a in subset)
         data['coverage'][jur]['sourceLineCount']=sum(a['pdfLines'] for a in subset)
-    data['checks']={'pdfInventory':{'passed':all(a['passed'] for a in audits),'method':'Independent PyMuPDF code/page inventory versus pypdf extraction','sources':audits},'simpleRatesAndStages':rates,'reviewRows':sum(r['review']=='review' for r in data['rows']),'reviewRepairs':repairs,'legalApplicabilityVerified':False}
+    data['checks']={'checkedAt':datetime.now(timezone.utc).isoformat(),'pdfInventory':{'passed':all(a['passed'] for a in audits),'method':'Independent PyMuPDF code/page inventory versus pypdf extraction','sources':audits},'simpleRatesAndStages':rates,'reviewRows':sum(r['review']=='review' for r in data['rows']),'reviewRepairs':repairs,'legalApplicabilityVerified':False}
+    data['checks']['scheduleSha256']=schedule_fingerprint(data['rows'])
     data['limitations']=[s for s in data['limitations'] if 'Official expected line counts' not in s]
-    data['limitations'].append('PDF inventory is checked independently; external CN/BTKI code-list reconciliation and legal applicability remain separate checks.')
+    data['limitations']=list(dict.fromkeys(data['limitations']+['PDF inventory is checked independently; external CN/BTKI code-list reconciliation and legal applicability remain separate checks.']))
     path.write_text(json.dumps(data,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
     report={'checks':data['checks'],'coverage':data['coverage'],'complete':False}
     (PUBLIC/'validation.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
@@ -99,6 +102,9 @@ def main():
     (PUBLIC/'quality.json').write_text(json.dumps(quality,ensure_ascii=False,indent=2),encoding='utf-8')
     (PUBLIC/'extraction-review.json').write_text(json.dumps({'repairs':repairs,'reviewRows':[r for r in data['rows'] if r['review']=='review']},ensure_ascii=False,indent=2),encoding='utf-8')
     (ROOT/'DATA_QUALITY_REPORT.md').write_text('# Data quality and coverage\n\n**Research preview: legal and external nomenclature verification remain incomplete.**\n\n| Jurisdiction | Dataset lines | Independently counted PDF lines | PDF inventory passed |\n|---|---:|---:|---|\n'+'\n'.join(f'| {j} | {c["observed"]} | {c["sourceLineCount"]} | {c["extractionVerified"]} |' for j,c in data['coverage'].items())+f'\n\nReviewed duty continuations repaired: {len(repairs)}. Remaining flagged rows: {data["checks"]["reviewRows"]}.\n\n'+'\n'.join('- '+s for s in data['limitations'])+'\n\nMachine-readable evidence: public/data/validation.json.\n',encoding='utf-8')
+    refresh_reports()
     print(json.dumps({'sources':audits,'repairs':repairs,'remainingReviewRows':data['checks']['reviewRows']},indent=2))
+    if not all(a['passed'] for a in audits) or any(r['mismatches'] or r['uncompared'] for r in rates):
+        raise ValueError('Independent inventory or simple-rate/staging check failed; publication blocked')
 
 if __name__=='__main__':main()

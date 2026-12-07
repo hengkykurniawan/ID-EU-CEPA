@@ -8,6 +8,17 @@ import argparse,csv,json,re
 from datetime import date
 from pathlib import Path
 
+def merge_trade(previous, incoming):
+    columns=['reporter','partner','direction','year','code','classification','currency']
+    key=lambda r:tuple(r.get(c) for c in columns)
+    merged={key(r):r for r in previous};seen=set()
+    for r in incoming:
+        k=key(r)
+        if k in seen or r['year']<2015 or r['currency'] not in ['EUR','USD'] or not r['source'].startswith('https://'):
+            raise ValueError('Invalid/duplicate trade observation')
+        seen.add(k);merged[k]=r
+    return list(merged.values())
+
 def merge_rates(dataset,path):
     lookup={(r['jurisdiction'],r['code'],r['classification']):r for r in dataset['rows']}
     seen=set()
@@ -26,12 +37,7 @@ def main():
     if a.rates:print('Merged dated rates:',merge_rates(dataset,a.rates))
     if a.trade:
         rows=json.loads(Path(a.trade).read_text(encoding='utf-8'))
-        keys=set()
-        for r in rows:
-            k=tuple(r.get(c) for c in ['reporter','partner','direction','year','code','classification','source'])
-            if k in keys or r['year']<2015 or r['currency'] not in ['EUR','USD'] or not r['source'].startswith('https://'):raise ValueError('Invalid/duplicate trade observation')
-            keys.add(k)
-        dataset['trade']=rows
+        dataset['trade']=merge_trade(dataset.get('trade',[]),rows)
     path.write_text(json.dumps(dataset,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
     print('Enrichment staged. Run node scripts/validate.mjs before publishing; certification flags unchanged.')
 

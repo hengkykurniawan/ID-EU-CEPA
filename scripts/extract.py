@@ -94,6 +94,8 @@ def extract_source(source):
     return rows, {'source':source['id'],'occurrences':occurrence_count,'rows':len(rows),'unresolved':unresolved}
 
 def main():
+    previous_path=PUBLIC/'observatory.json'
+    previous=json.loads(previous_path.read_text(encoding='utf-8')) if previous_path.exists() else {}
     acquisition=json.loads((PUBLIC/'acquisition.json').read_text(encoding='utf-8'))
     rows=[];audits=[]
     for s in acquisition:
@@ -117,8 +119,13 @@ def main():
     ]
     coverage={j:{'expected':9755 if j=='EU' else None,'observed':sum(r['jurisdiction']==j for r in rows),'verified':False} for j in ['EU','ID']}
     clean_sources=[{k:v for k,v in s.items() if k!='sample'}|{'title':s['id']} for s in acquisition]
+    source_ids={s['id'] for s in clean_sources}
+    clean_sources.extend(s for s in previous.get('sources',[]) if s['id'] not in source_ids)
+    # Trade observations carry their own classification/year. A tariff refresh must not erase them.
+    # All previous schedule audit flags are intentionally discarded and rerun independently.
+    limits.extend(s for s in previous.get('limitations',[]) if s.startswith('CN2023 COMEXT'))
     dataset={'schemaVersion':1,'generatedAt':datetime.now(timezone.utc).isoformat(),'status':'extracted-unverified',
-             'rows':rows,'trade':[],'sources':clean_sources,'coverage':coverage,'limitations':limits}
+             'rows':rows,'trade':previous.get('trade',[]),'sources':clean_sources,'coverage':coverage,'limitations':limits}
     (PUBLIC/'observatory.json').write_text(json.dumps(dataset,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
     quality={'coverage':coverage,'duplicates':duplicates,'sources':audits,'reviewRows':sum(r['review']=='review' for r in rows),
              'nonAdValorem':sum(r['base'] is None for r in rows),'stageCounts':dict(collections.Counter(r['stage'] for r in rows)),

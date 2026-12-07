@@ -2,7 +2,7 @@ import {chromium,expect} from '@playwright/test';
 import fs from 'node:fs/promises';
 const url=process.env.PRODUCTION_URL || 'https://hengkykurniawan.github.io/ID-EU-CEPA/';
 if(!url.startsWith('https://hengkykurniawan.github.io/ID-EU-CEPA/'))throw Error('Unexpected production URL');
-const browser=await chromium.launch({channel:process.env.CI?'chrome':undefined});
+const browser=await chromium.launch({channel:process.env.CI?'chrome':undefined,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
 await fs.mkdir('test-results',{recursive:true});
 try{
   for(const [name,viewport] of [['desktop',{width:1440,height:1000}],['mobile',{width:390,height:844}]]){
@@ -12,7 +12,7 @@ try{
     page.on('response',r=>{if(r.url().startsWith(url)&&r.status()>=400)failures.push(`${r.status()} ${r.url()}`);});
     await page.goto(url,{waitUntil:'networkidle',timeout:60000});
     await expect(page.getByRole('heading',{name:'Indonesia–EU CEPA',exact:true})).toBeVisible();
-    await expect(page.getByRole('status')).not.toContainText('Loading official data');
+    await expect(page.getByRole('status')).toContainText('checked against official PDFs');
     await expect(page.locator('.error')).toHaveCount(0);
     await expect(page.locator('tbody tr .mono').first()).toBeVisible();
     await page.screenshot({path:`test-results/live-${name}.png`,fullPage:true});

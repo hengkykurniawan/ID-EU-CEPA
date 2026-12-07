@@ -5,8 +5,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: read
 concurrency:
-  group: acquisition
+  group: cepa-data-updates
   cancel-in-progress: false
 jobs:
   acquire:
@@ -14,18 +15,28 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: official-source-audit
+          run-id: 47865595189
+          github-token: ${{ github.token }}
+          path: data/raw
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install pypdf==6.1.1
+      - run: pip install -r requirements.txt
       - run: python scripts/acquire.py
       - run: python scripts/extract.py
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: node scripts/retain-coverage.mjs
+      - run: python scripts/ensure_audit_sources.py
+      - run: python scripts/audit_schedules.py
       - run: python scripts/acquire_trade.py
       - run: python scripts/enrich.py --trade public/data/trade-observations.json
+      - run: python scripts/report_quality.py
       - uses: actions/upload-artifact@v4
         with:
           name: official-source-audit
@@ -35,7 +46,7 @@ jobs:
         run: |
           git config user.name 'cepa-data-bot'
           git config user.email 'cepa-data-bot@users.noreply.github.com'
-          git add public/data/acquisition.json public/data/observatory.json public/data/quality.json public/data/extraction-review.json public/data/trade-observations.json public/data/trade-acquisition.json DATA_QUALITY_REPORT.md
+          git add public/data/acquisition.json public/data/observatory.json public/data/quality.json public/data/extraction-review.json public/data/validation.json public/data/trade-observations.json public/data/trade-acquisition.json DATA_QUALITY_REPORT.md
           git diff --cached --quiet || git commit -m 'data: record official source acquisition and diagnostics'
           git pull --rebase origin main
           git push

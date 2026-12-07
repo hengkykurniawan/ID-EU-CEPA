@@ -10,7 +10,7 @@ export interface TradeRow {
 }
 export interface Source { id: string; url: string; title: string; status: string; sha256?: string; retrieved_at?: string; error?: string; pages?: number; }
 export interface Dataset {
-  checks?: {pdfInventory?: {passed:boolean}};
+  checks?: {checkedAt?:string;scheduleSha256?:string;pdfInventory?: {passed:boolean};simpleRatesAndStages?:{eligibleSimpleRows:number;independentlyCompared:number;uncompared:number;mismatches:unknown[]}[]};
   schemaVersion: 1; generatedAt: string|null; status: string;
   rows: TariffLine[]; trade: TradeRow[]; sources: Source[];
   coverage: { EU: {expected: number|null; observed: number; verified: boolean}; ID: {expected: number|null; observed: number; verified: boolean} };

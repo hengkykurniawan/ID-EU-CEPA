@@ -23,11 +23,14 @@ if(parts.length){
     data.sources.push({...oldSource,title:oldSource.id,status:'retained previous extraction',retained_from_commit:commit,latest_acquisition_error:failed?.error||null});
     console.log('Retained official source part',n,rows.length,'rows; original PDF hash',oldSource.sha256);
   }
+  delete data.checks; // A changed schedule must be audited again before publication.
+  for(const c of Object.values(data.coverage))delete c.extractionVerified;
   data.rows.sort((a,b)=>a.jurisdiction.localeCompare(b.jurisdiction)||a.code.localeCompare(b.code));
   for(const j of ['EU','ID'])data.coverage[j].observed=data.rows.filter(r=>r.jurisdiction===j).length;
   data.limitations.push(`Unavailable Indonesia source parts ${parts.join(', ')} retained from previously successful extraction at immutable commit ${commit}; original retrieval dates and PDF hashes preserved.`);
   await fs.writeFile(path,JSON.stringify(data));
   const quality=JSON.parse(await fs.readFile('public/data/quality.json','utf8'));
+  delete quality.checks;
   quality.coverage=data.coverage;quality.retainedFromCommit=commit;quality.retainedParts=parts;quality.limitations=data.limitations;
   quality.reviewRows=data.rows.filter(r=>r.review==='review').length;
   quality.nonAdValorem=data.rows.filter(r=>r.base===null).length;

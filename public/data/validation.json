@@ -1,5 +1,6 @@
 {
   "checks": {
+    "checkedAt": "2026-12-07T19:53:34.599160+00:00",
     "pdfInventory": {
       "passed": true,
       "method": "Independent PyMuPDF code/page inventory versus pypdf extraction",
@@ -61,9 +62,52 @@
         }
       ]
     },
+    "simpleRatesAndStages": [
+      {
+        "source": "https://data.consilium.europa.eu/doc/document/ST-11310-2026-ADD-1/en/pdf",
+        "eligibleSimpleRows": 2323,
+        "independentlyCompared": 2323,
+        "uncompared": 0,
+        "mismatches": [],
+        "passedComparedRows": true
+      },
+      {
+        "source": "https://data.consilium.europa.eu/doc/document/ST-11310-2026-ADD-2/en/pdf",
+        "eligibleSimpleRows": 3145,
+        "independentlyCompared": 3145,
+        "uncompared": 0,
+        "mismatches": [],
+        "passedComparedRows": true
+      },
+      {
+        "source": "https://data.consilium.europa.eu/doc/document/ST-11310-2026-ADD-3/en/pdf",
+        "eligibleSimpleRows": 3244,
+        "independentlyCompared": 3244,
+        "uncompared": 0,
+        "mismatches": [],
+        "passedComparedRows": true
+      },
+      {
+        "source": "https://data.consilium.europa.eu/doc/document/ST-11310-2026-ADD-4/en/pdf",
+        "eligibleSimpleRows": 6030,
+        "independentlyCompared": 6030,
+        "uncompared": 0,
+        "mismatches": [],
+        "passedComparedRows": true
+      },
+      {
+        "source": "https://data.consilium.europa.eu/doc/document/ST-11310-2026-ADD-5/en/pdf",
+        "eligibleSimpleRows": 5358,
+        "independentlyCompared": 5358,
+        "uncompared": 0,
+        "mismatches": [],
+        "passedComparedRows": true
+      }
+    ],
     "reviewRows": 0,
     "reviewRepairs": [],
-    "legalApplicabilityVerified": false
+    "legalApplicabilityVerified": false,
+    "scheduleSha256": "9fb17485fed3420bff1991fa65ed2b4ed080bfdb86fa3260dad1c5fdf488a82e"
   },
   "coverage": {
     "EU": {

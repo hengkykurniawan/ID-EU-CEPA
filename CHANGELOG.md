@@ -16,3 +16,12 @@
 - Added research, origin, regulatory and non-tariff benefit modules with official references.
 - Added CI, data validation and desktop/mobile integration tests.
 - Release remains a research preview pending independent coverage certification and missing rate/trade joins. Consult the current data-quality report rather than treating this changelog as evidence of completion.
+
+## 7 December 2026 — validation and stale release repair
+
+- Independently checked every PDF code/page pair and all 20,100 numeric base rates/staging categories; no discrepancies.
+- Added 15,988 CN2023 eight-digit COMEXT observations for EU27/Netherlands, 2023; preserved aggregate history.
+- Acquired official TARIC source workbooks; withheld MFN/GSP population pending dated, concordant interpretation.
+- Bound audit evidence to a schedule fingerprint, serialized dataset updates and blocked stale proof from publication.
+- Added exact deployed-dataset hash verification and explicit completed/pending checks in the Data Centre.
+- Distinguished missing observations from zero tariffs and exposed available product-trade years.

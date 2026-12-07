@@ -7,6 +7,7 @@ No BPS observations are imputed from Eurostat mirror flows.
 import argparse
 import concurrent.futures
 import hashlib
+import gzip
 import itertools
 import json
 from datetime import datetime, timezone
@@ -51,6 +52,8 @@ def request_one(task):
     try:
         with urlopen(Request(url,headers={'User-Agent':'CEPA-Observatory/0.1'}),timeout=120) as r:body=r.read()
         audit['sha256']=hashlib.sha256(body).hexdigest()
+        raw=ROOT/'data'/'raw';raw.mkdir(parents=True,exist_ok=True)
+        (raw/f'comext-{reporter}-{flow}-{args.start}-{args.end}-{args.products}.json.gz').write_bytes(gzip.compress(body,mtime=0))
         data=json.loads(body);observations=decode(data,url)
         audit.update(status='downloaded',observations=len(observations),dimensions=data.get('id'),updated=data.get('updated'))
         return observations,audit
@@ -58,12 +61,12 @@ def request_one(task):
         audit.update(status='failed',error=f'{type(exc).__name__}: {exc}');return [],audit
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--reporters',nargs='+',default=MEMBERS);parser.add_argument('--start',type=int,default=2015);parser.add_argument('--end',type=int,default=2025);parser.add_argument('--products',default='TOTAL');args=parser.parse_args()
-    PUBLIC.mkdir(parents=True,exist_ok=True)
+    parser=argparse.ArgumentParser();parser.add_argument('--reporters',nargs='+',default=MEMBERS);parser.add_argument('--start',type=int,default=2015);parser.add_argument('--end',type=int,default=2025);parser.add_argument('--products',default='TOTAL');parser.add_argument('--output-dir',type=Path,default=PUBLIC);args=parser.parse_args()
+    args.output_dir.mkdir(parents=True,exist_ok=True)
     with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:results=list(pool.map(request_one,[(r,f,args) for r in args.reporters for f in ['1','2']]))
     rows=[row for obs,_ in results for row in obs];audits=[audit for _,audit in results]
-    (PUBLIC/'trade-observations.json').write_text(json.dumps(rows,ensure_ascii=False),encoding='utf-8')
-    (PUBLIC/'trade-acquisition.json').write_text(json.dumps(audits,indent=2),encoding='utf-8')
+    (args.output_dir/'trade-observations.json').write_text(json.dumps(rows,ensure_ascii=False),encoding='utf-8')
+    (args.output_dir/'trade-acquisition.json').write_text(json.dumps(audits,indent=2),encoding='utf-8')
     for audit in audits:print(audit)
     print('Staged observations:',len(rows),'Automatic tariff joins: none. Validate dimensions, units and classifications before enrichment.')
 

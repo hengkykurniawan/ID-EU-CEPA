@@ -1,8 +1,22 @@
 import {test,expect} from '@playwright/test';
+import fs from 'node:fs';
+const published=JSON.parse(fs.readFileSync('public/data/observatory.json','utf8'));
+const expectedTradeLines=published.trade.filter((r:{code:string})=>/^\d{8}$/.test(r.code)).length.toLocaleString('en-US');
 test('all modules load, preferences and filters work without console errors',async({page},info)=>{
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('');await expect(page.getByRole('heading',{name:'Indonesia–EU CEPA',exact:true})).toBeVisible();
   await expect(page.getByRole('status')).not.toContainText('Loading official data');
+  await expect(page.getByRole('status')).toContainText('checked against official PDFs');
+  await expect(page.getByRole('status')).toContainText(expectedTradeLines);
+  await page.goto('#trade');
+  await page.getByLabel('EU member state',{exact:true}).selectOption('NL');
+  await page.getByLabel('Trade observation year',{exact:true}).selectOption('2023');
+  await page.getByLabel('Search code or commodity',{exact:true}).fill('coffee');
+  await expect(page.locator('.panel tbody tr').first()).toContainText('0901');
+  await page.getByLabel('Trade observation year',{exact:true}).selectOption('2024');
+  await expect(page.getByText('Years with eight-digit observations for this selection:',{exact:false})).toContainText('2023');
+  await page.getByRole('button',{name:'Reset filters',exact:true}).click();
+  await page.getByLabel('EU member state',{exact:true}).selectOption('EU27_2020');
   for(const [route,title] of [['tariffs','Tariff explorer'],['comparison','Before vs after CEPA'],['winners','Winners and losers'],['commodities','Commodity analysis'],['sectors','Sectoral analysis'],['timeline','Liberalisation timeline'],['trade','Bilateral trade'],['weighted','Trade-weighted tariffs'],['impact','Economic impact & duty savings'],['origin','Rules of origin'],['regulation','EUDR & CBAM'],['nontariff','Non-tariff benefits'],['data','Data centre'],['methodology','Methodology & references']]){
     await page.goto('#'+route);await expect(page.locator('.page-heading h2')).toHaveText(title);
   }

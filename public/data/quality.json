@@ -78,14 +78,15 @@
   "complete": false,
   "limitations": [
     "Full official Council PDFs acquired where reachable; extraction is automated and not independently certified.",
-    "Official expected line counts and independent nomenclature reconciliation are pending.",
     "Historical GSP and current MFN observations are not ingested. Agreement base rates are not substitutes.",
     "Specific, compound, entry-price and TRQ duties remain raw; conditional duties are not converted to ad valorem equivalents.",
     "Product-specific origin rules require reading Annex 3-B; no automatic origin eligibility determination.",
-    "No validated line-level COMEXT/BPS joins or classification concordances are currently published.",
-    "Scenario years are relative to entry into force; no legal calendar start date is assumed."
+    "Scenario years are relative to entry into force; no legal calendar start date is assumed.",
+    "PDF inventory is checked independently; external CN/BTKI code-list reconciliation and legal applicability remain separate checks.",
+    "CN2023 COMEXT observations ingested for EU27 and Netherlands; only exact CN2023 EU-import matches are comparable. BPS and BTKI concordances remain unavailable."
   ],
   "checks": {
+    "checkedAt": "2026-12-07T19:53:34.599160+00:00",
     "pdfInventory": {
       "passed": true,
       "method": "Independent PyMuPDF code/page inventory versus pypdf extraction",
@@ -147,8 +148,64 @@
         }
       ]
     },
+    "simpleRatesAndStages": [
+      {
+        "source": "https://data.consilium.europa.eu/doc/document/ST-11310-2026-ADD-1/en/pdf",
+        "eligibleSimpleRows": 2323,
+        "independentlyCompared": 2323,
+        "uncompared": 0,
+        "mismatches": [],
+        "passedComparedRows": true
+      },
+      {
+        "source": "https://data.consilium.europa.eu/doc/document/ST-11310-2026-ADD-2/en/pdf",
+        "eligibleSimpleRows": 3145,
+        "independentlyCompared": 3145,
+        "uncompared": 0,
+        "mismatches": [],
+        "passedComparedRows": true
+      },
+      {
+        "source": "https://data.consilium.europa.eu/doc/document/ST-11310-2026-ADD-3/en/pdf",
+        "eligibleSimpleRows": 3244,
+        "independentlyCompared": 3244,
+        "uncompared": 0,
+        "mismatches": [],
+        "passedComparedRows": true
+      },
+      {
+        "source": "https://data.consilium.europa.eu/doc/document/ST-11310-2026-ADD-4/en/pdf",
+        "eligibleSimpleRows": 6030,
+        "independentlyCompared": 6030,
+        "uncompared": 0,
+        "mismatches": [],
+        "passedComparedRows": true
+      },
+      {
+        "source": "https://data.consilium.europa.eu/doc/document/ST-11310-2026-ADD-5/en/pdf",
+        "eligibleSimpleRows": 5358,
+        "independentlyCompared": 5358,
+        "uncompared": 0,
+        "mismatches": [],
+        "passedComparedRows": true
+      }
+    ],
     "reviewRows": 0,
     "reviewRepairs": [],
-    "legalApplicabilityVerified": false
+    "legalApplicabilityVerified": false,
+    "scheduleSha256": "9fb17485fed3420bff1991fa65ed2b4ed080bfdb86fa3260dad1c5fdf488a82e"
+  },
+  "comparisonCoverage": {
+    "tariffLines": 21174,
+    "currentMfnNumeric": 0,
+    "historicalEuGspNumeric": 0,
+    "euTariffLines": 9755,
+    "trade8DigitObservations": 15988,
+    "trade8DigitPartitions": [
+      "EU27_2020 / EU-ID / 2023 / CN2023",
+      "EU27_2020 / ID-EU / 2023 / CN2023",
+      "NL / EU-ID / 2023 / CN2023",
+      "NL / ID-EU / 2023 / CN2023"
+    ]
   }
 }
