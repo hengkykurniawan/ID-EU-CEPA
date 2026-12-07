@@ -10,6 +10,10 @@ The repository was verified and renamed from `hengkykurniawan-ID-EU-CEPA` to `ID
 
 The acquisition workflow records official source availability and generates dataset/quality reports. Its bot commit does not trigger another push workflow, so the deploy workflow also listens for successful acquisition workflow completion.
 
+## Existing branch-mode Pages sites
+
+If the built-in token cannot change the Pages build source (HTTP 403, administration permission required), the workflow still attempts the authorised artifact-deployment API. This API was verified to accept the compiled artifact for the existing site. The workflow also listens for completion of the legacy `pages build and deployment` workflow and republishes the tested compiled artifact afterwards, so a branch build cannot leave raw React source as the final published site. Selecting GitHub Actions in repository Settings → Pages remains the preferred permanent configuration and removes the redundant branch build.
+
 ## Reproducibility
 
 Direct package versions are pinned. Commit the generated package-lock.json after the initial bootstrap and use npm ci thereafter. Lockfile bootstrap remains a release limitation until that file is committed. Raw acquisition artifacts are retained for 30 days; preserve source hashes and release snapshots for long-term audits.
