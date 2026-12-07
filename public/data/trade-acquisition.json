@@ -1,0 +1,78 @@
+[
+  {
+    "url": "https://ec.europa.eu/eurostat/api/comext/dissemination/statistics/1.0/data/DS-045409?lang=EN&freq=A&reporter=EU27_2020&partner=ID&flow=1&indicators=VALUE_IN_EUROS&sinceTimePeriod=2015&untilTimePeriod=2025&product=TOTAL",
+    "reporter": "EU27_2020",
+    "flow": "1",
+    "retrieved_at": "2026-12-07T17:52:56.836749+00:00",
+    "sha256": "7db7e84ac413b4605a024846c9e5bd60ebc0dec676dc55d0a3c3eba39376a65a",
+    "status": "downloaded",
+    "observations": 11,
+    "dimensions": [
+      "freq",
+      "reporter",
+      "partner",
+      "product",
+      "flow",
+      "indicators",
+      "time"
+    ],
+    "updated": "2026-11-13T11:00:00+0100"
+  },
+  {
+    "url": "https://ec.europa.eu/eurostat/api/comext/dissemination/statistics/1.0/data/DS-045409?lang=EN&freq=A&reporter=EU27_2020&partner=ID&flow=2&indicators=VALUE_IN_EUROS&sinceTimePeriod=2015&untilTimePeriod=2025&product=TOTAL",
+    "reporter": "EU27_2020",
+    "flow": "2",
+    "retrieved_at": "2026-12-07T17:52:56.837239+00:00",
+    "sha256": "8192a5303b4a2a076f8bcd45dfb41986e8bf760f5ac612b07c81cce2ef5c536e",
+    "status": "downloaded",
+    "observations": 11,
+    "dimensions": [
+      "freq",
+      "reporter",
+      "partner",
+      "product",
+      "flow",
+      "indicators",
+      "time"
+    ],
+    "updated": "2026-11-13T11:00:00+0100"
+  },
+  {
+    "url": "https://ec.europa.eu/eurostat/api/comext/dissemination/statistics/1.0/data/DS-045409?lang=EN&freq=A&reporter=NL&partner=ID&flow=1&indicators=VALUE_IN_EUROS&sinceTimePeriod=2015&untilTimePeriod=2025&product=TOTAL",
+    "reporter": "NL",
+    "flow": "1",
+    "retrieved_at": "2026-12-07T17:52:57.243528+00:00",
+    "sha256": "d926ad52a437b14036fda7a974889b8adae53857d6da9bd7a6734562b4ce6c45",
+    "status": "downloaded",
+    "observations": 11,
+    "dimensions": [
+      "freq",
+      "reporter",
+      "partner",
+      "product",
+      "flow",
+      "indicators",
+      "time"
+    ],
+    "updated": "2026-11-13T11:00:00+0100"
+  },
+  {
+    "url": "https://ec.europa.eu/eurostat/api/comext/dissemination/statistics/1.0/data/DS-045409?lang=EN&freq=A&reporter=NL&partner=ID&flow=2&indicators=VALUE_IN_EUROS&sinceTimePeriod=2015&untilTimePeriod=2025&product=TOTAL",
+    "reporter": "NL",
+    "flow": "2",
+    "retrieved_at": "2026-12-07T17:52:57.262744+00:00",
+    "sha256": "4d2721e2bc2e20eddcae1888aa5dffb203f92d236fd49dfbc79aa3453dc08ac5",
+    "status": "downloaded",
+    "observations": 11,
+    "dimensions": [
+      "freq",
+      "reporter",
+      "partner",
+      "product",
+      "flow",
+      "indicators",
+      "time"
+    ],
+    "updated": "2026-11-13T11:00:00+0100"
+  }
+]

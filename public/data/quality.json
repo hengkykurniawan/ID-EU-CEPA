@@ -1,13 +1,13 @@
 {
   "coverage": {
     "EU": {
-      "expected": null,
+      "expected": 9755,
       "observed": 9755,
       "verified": false
     },
     "ID": {
       "expected": null,
-      "observed": 11419,
+      "observed": 5362,
       "verified": false
     }
   },
@@ -32,44 +32,34 @@
       "unresolved": []
     },
     {
-      "source": "council-add-4",
-      "occurrences": 6057,
-      "rows": 6057,
-      "unresolved": []
-    },
-    {
       "source": "council-add-5",
       "occurrences": 5362,
       "rows": 5362,
       "unresolved": []
     }
   ],
-  "reviewRows": 8,
-  "nonAdValorem": 1074,
+  "reviewRows": 4,
+  "nonAdValorem": 1047,
   "stageCounts": {
-    "A": 17802,
-    "B7": 508,
-    "X": 246,
-    "B3": 178,
+    "A": 13226,
+    "B7": 505,
+    "X": 136,
+    "B3": 47,
     "B3(EP)": 12,
-    "C": 173,
+    "C": 117,
     "TRQ-GA": 1,
     "TRQ-SC": 3,
     "TRQ-MR": 4,
     "C(EP)": 10,
-    "B5": 1943,
+    "B5": 841,
     "TRQ-MS": 1,
-    "D": 214,
+    "D": 179,
     "TRQ-SA": 1,
     "TRQ-CT": 9,
     "TRQ-TL": 3,
     "TRQ-SU": 1,
     "TRQ-HS": 17,
-    "TRQ-HS / B5": 4,
-    "B5 50": 1,
-    "MOP 50": 7,
-    "TRQ-WI": 17,
-    "TRQ-SP": 19
+    "TRQ-HS / B5": 4
   },
   "complete": false,
   "limitations": [
