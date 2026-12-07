@@ -33,7 +33,7 @@ def inventory(path):
 
 def main():
     path=PUBLIC/'observatory.json';data=json.loads(path.read_text(encoding='utf-8'))
-    audits=[];repairs=[]
+    audits=[];repairs=list(data.get('checks',{}).get('reviewRepairs',[]))
     for n in range(1,6):
         pdf=RAW/f'council-add-{n}.pdf';jur='EU' if n<4 else 'ID'
         source=f'https://data.consilium.europa.eu/doc/document/ST-11310-2026-ADD-{n}/en/pdf'
@@ -42,6 +42,10 @@ def main():
         if digest!=metadata.get('sha256'):raise ValueError(f'PDF hash mismatch: {n}; refusing to audit a different source version')
         actual=inventory(pdf);expected=[(r['code'],r['page']) for r in data['rows'] if r['source']==source]
         missing=sorted(set(actual)-set(expected));extra=sorted(set(expected)-set(actual))
+        if not actual and expected:
+            with pymupdf.open(pdf) as debug:
+                first=debug[expected[0][1]-1]
+                print('INVENTORY DIAGNOSTIC',n,repr(first.get_text()[:1000]),first.get_text('words')[:30],flush=True)
         audits.append({'source':source,'jurisdiction':jur,'engine':'PyMuPDF 1.26.5','sha256':digest,'pdfLines':len(actual),'datasetLines':len(expected),'missing':missing,'extra':extra,'passed':not missing and not extra and len(actual)==len(expected)})
         with pymupdf.open(pdf) as doc:
             for row in [r for r in data['rows'] if r['source']==source and r['review']=='review']:

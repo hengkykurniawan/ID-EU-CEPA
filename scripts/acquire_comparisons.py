@@ -12,6 +12,7 @@ def main():
     previous=list(data['trade']);report=[]
     subprocess.run([sys.executable,str(ROOT/'scripts/acquire_trade.py'),'--products','all','--start','2023','--end','2023','--reporters','EU27_2020','NL'],check=True)
     fresh=json.loads((PUBLIC/'trade-observations.json').read_text(encoding='utf-8'))
+    if not isinstance(fresh,list):raise ValueError('COMEXT output must contain an observation array')
     lines=[r for r in fresh if len(r['code'])==8 and r['code'].isdigit() and r['classification']=='CN2023' and r['year']==2023]
     key=lambda r:tuple(r.get(c) for c in ['reporter','partner','direction','year','code','classification'])
     merged={key(r):r for r in previous};merged.update({key(r):r for r in lines});data['trade']=list(merged.values())
