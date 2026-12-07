@@ -47,13 +47,18 @@ def extract_source(source):
                 continue
             m = CODE.match(line)
             if m:
+                if m.start(1)>12:
+                    # Code references inside an indented description are not tariff lines.
+                    if current:
+                        current['description']=normal(current['description']+' '+line.strip())
+                    continue
                 occurrence_count += 1
                 code = re.sub(r'\s', '', m.group(1))
                 fields = re.split(r'\s{2,}', line[m.end():].strip())
                 # Description / duty / stage [/note]. All raw strings remain available.
-                stage_index = next((j for j in range(len(fields)-1, 0, -1) if STAGE.fullmatch(normal(fields[j]))), None)
+                stage_index = next((j for j in range(len(fields)-1, 0, -1) if STAGE.fullmatch(normal(fields[j]).upper())), None)
                 if stage_index is not None and stage_index >= 2:
-                    desc=fields[0]; duty=' '.join(fields[1:stage_index]); stage=normal(fields[stage_index]); notes=' '.join(fields[stage_index+1:])
+                    desc=fields[0]; duty=' '.join(fields[1:stage_index]); stage=re.sub(r'TRQ\s*-\s*','TRQ-',normal(fields[stage_index]).upper()); notes=' '.join(fields[stage_index+1:])
                     review='parsed'
                 else:
                     # Preserve the source line for explicit review; never synthesize its fields.

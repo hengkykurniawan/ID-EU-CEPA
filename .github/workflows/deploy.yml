@@ -1,0 +1,73 @@
+name: Test and deploy observatory
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['Acquire official CEPA sources']
+    types: [completed]
+permissions:
+  contents: read
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      - run: npm test
+      - run: npm run build
+      - name: Validate published data
+        run: node scripts/validate.mjs
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-qa-and-lockfile
+          path: |
+            test-results
+            playwright-report
+            package-lock.json
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Verify live asset paths
+        run: |
+          python - <<'PY'
+          import re, urllib.request
+          url='${{ steps.deployment.outputs.page_url }}'
+          text=urllib.request.urlopen(url).read().decode()
+          assert 'Indonesia' in text
+          for asset in re.findall(r'(?:src|href)="(\./assets/[^\"]+)"', text):
+              response=urllib.request.urlopen(url+asset[2:])
+              assert response.status==200
+          assert urllib.request.urlopen(url+'data/observatory.json').status==200
+          print('Verified:',url)
+          PY
