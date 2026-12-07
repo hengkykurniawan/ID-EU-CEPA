@@ -1,15 +1,15 @@
 # Data quality and coverage
 
-Generated 2026-12-07T17:52:56.698852+00:00
+Generated 2026-12-07T18:15:38.285468+00:00
 
 **Release status: incomplete research preview.**
 
 | Jurisdiction | Extracted tariff rows | Official expected count | Independently verified |
 |---|---:|---|---|
 | EU | 9755 | Pending | No |
-| ID | 5362 | Pending | No |
+| ID | 6057 | Pending | No |
 
-Duplicate/split codes: 0. Rows requiring review: 4. Non-ad-valorem or unresolved base duties: 1047.
+Duplicate/split codes: 0. Rows requiring review: 7. Non-ad-valorem or unresolved base duties: 1070.
 
 - Full official Council PDFs acquired where reachable; extraction is automated and not independently certified.
 - Official expected line counts and independent nomenclature reconciliation are pending.
