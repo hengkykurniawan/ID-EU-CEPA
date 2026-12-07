@@ -51,7 +51,8 @@ export function weighted(rows, trades, baseline, year) {
     const c = compare(row, baseline, year);
     if (c.delta === null) continue;
     covered += t.value; before += t.value * c.before / 100; after += t.value * c.after / 100;
-    seen.add(row.id); matched++;
+    if(t.value>0)seen.add(row.id);
+    matched++;
   }
   return { observed, covered, matched, productsTraded: seen.size, coverage: observed ? covered / observed * 100 : null,
     before: covered ? before / covered * 100 : null, after: covered ? after / covered * 100 : null,

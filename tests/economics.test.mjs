@@ -18,4 +18,9 @@ test('aggregate TOTAL and HS observations do not inflate detailed trade denomina
  assert.equal(weighted([line()],trades.slice(1),'base',0).coverage,null);
 });
 test('full elimination can be known for a specific duty without an AVE',()=>{assert.equal(scheduledRate(line({base:null,stage:'B5'}),4),null);assert.equal(scheduledRate(line({base:null,stage:'B5'}),5),0);assert.equal(compare(line({base:null,stage:'B5'}),'base',5).change,'nonComparable');});
+test('zero-value trade observations are not counted as products actually traded',()=>{
+ const trades=[{code:'01012100',classification:'CN2023',currency:'EUR',value:0}];
+ const w=weighted([line()],trades,'base',0);assert.equal(w.productsTraded,0);assert.equal(w.observed,0);assert.equal(w.savings,null);
+ assert.equal(weighted([line()],[{...trades[0],value:1}],'base',0).productsTraded,1);
+});
 test('schema rejects duplicates and negative rates',()=>{const d={schemaVersion:1,rows:[line()],trade:[],sources:[],coverage:{}};assert.equal(validateDataset(d),d);assert.throws(()=>validateDataset({...d,rows:[line(),line()]}));assert.throws(()=>validateDataset({...d,rows:[line({base:-1})]}));});
