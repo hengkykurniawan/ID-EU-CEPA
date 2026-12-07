@@ -32,4 +32,5 @@ jobs:
           git config user.email 'cepa-data-bot@users.noreply.github.com'
           git add public/data/acquisition.json public/data/observatory.json public/data/quality.json public/data/extraction-review.json public/data/trade-observations.json public/data/trade-acquisition.json DATA_QUALITY_REPORT.md
           git diff --cached --quiet || git commit -m 'data: record official source acquisition and diagnostics'
+          git pull --rebase origin main
           git push
