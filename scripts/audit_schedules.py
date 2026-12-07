@@ -7,6 +7,29 @@ ROOT=Path(__file__).resolve().parents[1]
 PUBLIC=ROOT/'public'/'data'
 RAW=ROOT/'data'/'raw'
 CODE=re.compile(r'^(?:\d{8}|\d{4}\s+\d{2}\s+\d{2})$')
+SIMPLE=re.compile(r'(\d+(?:[.,]\d+)?)\s*%?\s+(B5\s+50|MOP\s+50|B3|B5|B7|A|C|D|X)\s*\*?$',re.I)
+
+def rate_checks(path,rows):
+    lookup={(r['code'],r['page']):r for r in rows if r['base'] is not None}
+    checked=set();mismatches=[]
+    with pymupdf.open(path) as doc:
+        for number,page in enumerate(doc,1):
+            groups=collections.defaultdict(list)
+            for w in page.get_text('words'):groups[round(w[1]/3)].append(w)
+            for group in groups.values():
+                group.sort(key=lambda w:w[0]);code=None
+                for count in [1,3]:
+                    s=' '.join(str(w[4]) for w in group[:count])
+                    if CODE.fullmatch(s):code=s.replace(' ','');break
+                row=lookup.get((code,number))
+                if not row:continue
+                match=SIMPLE.search(' '.join(str(w[4]) for w in group))
+                if not match:continue
+                rate=float(match.group(1).replace(',','.'));stage=re.sub(r'\s+',' ',match.group(2).upper())
+                checked.add(row['id'])
+                if rate!=row['base'] or stage!=row['stage']:
+                    mismatches.append({'id':row['id'],'page':number,'pdfBase':rate,'storedBase':row['base'],'pdfStage':stage,'storedStage':row['stage']})
+    return {'eligibleSimpleRows':len(lookup),'independentlyCompared':len(checked),'uncompared':len(lookup)-len(checked),'mismatches':mismatches,'passedComparedRows':not mismatches}
 
 def inventory(path):
     result=[]
@@ -33,7 +56,7 @@ def inventory(path):
 
 def main():
     path=PUBLIC/'observatory.json';data=json.loads(path.read_text(encoding='utf-8'))
-    audits=[];repairs=list(data.get('checks',{}).get('reviewRepairs',[]))
+    audits=[];rates=[];repairs=list(data.get('checks',{}).get('reviewRepairs',[]))
     for n in range(1,6):
         pdf=RAW/f'council-add-{n}.pdf';jur='EU' if n<4 else 'ID'
         source=f'https://data.consilium.europa.eu/doc/document/ST-11310-2026-ADD-{n}/en/pdf'
@@ -41,6 +64,7 @@ def main():
         digest=hashlib.sha256(pdf.read_bytes()).hexdigest()
         if digest!=metadata.get('sha256'):raise ValueError(f'PDF hash mismatch: {n}; refusing to audit a different source version')
         actual=inventory(pdf);expected=[(r['code'],r['page']) for r in data['rows'] if r['source']==source]
+        rates.append({'source':source,**rate_checks(pdf,[r for r in data['rows'] if r['source']==source])})
         missing=sorted(set(actual)-set(expected));extra=sorted(set(expected)-set(actual))
         if not actual and expected:
             with pymupdf.open(pdf) as debug:
@@ -65,7 +89,7 @@ def main():
         subset=[a for a in audits if a['jurisdiction']==jur]
         data['coverage'][jur]['extractionVerified']=all(a['passed'] for a in subset)
         data['coverage'][jur]['sourceLineCount']=sum(a['pdfLines'] for a in subset)
-    data['checks']={'pdfInventory':{'passed':all(a['passed'] for a in audits),'method':'Independent PyMuPDF code/page inventory versus pypdf extraction','sources':audits},'reviewRows':sum(r['review']=='review' for r in data['rows']),'reviewRepairs':repairs,'legalApplicabilityVerified':False}
+    data['checks']={'pdfInventory':{'passed':all(a['passed'] for a in audits),'method':'Independent PyMuPDF code/page inventory versus pypdf extraction','sources':audits},'simpleRatesAndStages':rates,'reviewRows':sum(r['review']=='review' for r in data['rows']),'reviewRepairs':repairs,'legalApplicabilityVerified':False}
     data['limitations']=[s for s in data['limitations'] if 'Official expected line counts' not in s]
     data['limitations'].append('PDF inventory is checked independently; external CN/BTKI code-list reconciliation and legal applicability remain separate checks.')
     path.write_text(json.dumps(data,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
