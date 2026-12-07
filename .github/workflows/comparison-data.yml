@@ -1,0 +1,34 @@
+name: Acquire comparison data
+on:
+  push:
+    paths: ['scripts/acquire_comparisons.py','.github/workflows/comparison-data.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: acquisition
+  cancel-in-progress: false
+jobs:
+  comparisons:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/acquire_comparisons.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run build
+      - run: node scripts/validate.mjs
+      - name: Save official observations and acquisition evidence
+        run: |
+          git config user.name 'cepa-data-bot'
+          git config user.email 'cepa-data-bot@users.noreply.github.com'
+          git add public/data/observatory.json public/data/line-trade-acquisition.json public/data/taric-acquisition.json
+          git diff --cached --quiet || git commit -m 'data: acquire line-level COMEXT observations and official TARIC availability evidence'
+          git pull --rebase origin main
+          git push
