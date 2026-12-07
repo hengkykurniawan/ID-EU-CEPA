@@ -17,6 +17,7 @@ from urllib.request import Request, urlopen
 ROOT=Path(__file__).resolve().parents[1]
 PUBLIC=ROOT/'public'/'data'
 API='https://ec.europa.eu/eurostat/api/comext/dissemination/statistics/1.0/data/DS-045409'
+MEMBERS=['EU27_2020','AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','EL','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE']
 
 def decode(data, source):
     if data.get('class')!='dataset' or not data.get('id') or not data.get('dimension'):
@@ -57,7 +58,7 @@ def request_one(task):
         audit.update(status='failed',error=f'{type(exc).__name__}: {exc}');return [],audit
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--reporters',nargs='+',default=['EU27_2020','NL']);parser.add_argument('--start',type=int,default=2015);parser.add_argument('--end',type=int,default=2025);parser.add_argument('--products',default='TOTAL');args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--reporters',nargs='+',default=MEMBERS);parser.add_argument('--start',type=int,default=2015);parser.add_argument('--end',type=int,default=2025);parser.add_argument('--products',default='TOTAL');args=parser.parse_args()
     PUBLIC.mkdir(parents=True,exist_ok=True)
     with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:results=list(pool.map(request_one,[(r,f,args) for r in args.reporters for f in ['1','2']]))
     rows=[row for obs,_ in results for row in obs];audits=[audit for _,audit in results]

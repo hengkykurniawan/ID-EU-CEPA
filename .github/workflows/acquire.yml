@@ -21,6 +21,7 @@ jobs:
       - run: python scripts/acquire.py
       - run: python scripts/extract.py
       - run: python scripts/acquire_trade.py
+      - run: python scripts/enrich.py --trade public/data/trade-observations.json
       - uses: actions/upload-artifact@v4
         with:
           name: official-source-audit

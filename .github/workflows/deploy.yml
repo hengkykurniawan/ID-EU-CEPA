@@ -66,6 +66,15 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-22.04
     steps:
+      - name: Select compiled Actions deployment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const current=await github.request('GET /repos/{owner}/{repo}/pages',context.repo);
+            console.log('Pages build source:',current.data.build_type);
+            if(current.data.build_type!=='workflow') {
+              await github.request('PUT /repos/{owner}/{repo}/pages',{...context.repo,build_type:'workflow'});
+            }
       - uses: actions/configure-pages@v5
         with:
           enablement: true
