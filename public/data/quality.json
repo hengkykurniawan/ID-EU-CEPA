@@ -1,0 +1,144 @@
+{
+  "coverage": {
+    "EU": {
+      "expected": null,
+      "observed": 9757,
+      "verified": false
+    },
+    "ID": {
+      "expected": null,
+      "observed": 11419,
+      "verified": false
+    }
+  },
+  "duplicates": [
+    "EU:84238220",
+    "EU:85143210"
+  ],
+  "sources": [
+    {
+      "source": "council-add-1",
+      "occurrences": 3317,
+      "rows": 3317,
+      "unresolved": [
+        {
+          "code": "22071000",
+          "page": 301,
+          "raw": " 2207 10 00           - Undenatured ethyl alcohol of an alcoholic strength by volume                                          19,2 EUR/hl                                       x"
+        },
+        {
+          "code": "22072000",
+          "page": 301,
+          "raw": " 2207 20 00           - Ethyl alcohol and other spirits, denatured, of any strength                                           10,2 EUR/hl                                       x"
+        },
+        {
+          "code": "22084011",
+          "page": 304,
+          "raw": " 2208 40 11            --- Rum with a content of volatile substances other than ethyl                                0,6 EUR/vol/hl + 3,2 EUR/hl                                   x"
+        },
+        {
+          "code": "22084039",
+          "page": 304,
+          "raw": "  2208 40 39           ---- Other                                                                                    0,6 EUR/vol/hl + 3,2        EUR/hl                            x"
+        },
+        {
+          "code": "22084051",
+          "page": 305,
+          "raw": " 2208 40 51            --- Rum with a content of volatile substances other than ethyl                                         0,6 EUR/vol/hl                                      x"
+        },
+        {
+          "code": "22084099",
+          "page": 305,
+          "raw": " 2208 40 99            ---- Other                                                                                             0,6 EUR/vol/hl                                      x"
+        },
+        {
+          "code": "22089091",
+          "page": 308,
+          "raw": " 2208 90 91           --- 2 litres or less                                                                           1 EUR/vol/hl + 6,4 EUR/hl                                   x"
+        },
+        {
+          "code": "22089099",
+          "page": 308,
+          "raw": " 2208 90 99           --- More than 2 litres                                                                                  1 EUR/vol/hl                                       x"
+        }
+      ]
+    },
+    {
+      "source": "council-add-2",
+      "occurrences": 3173,
+      "rows": 3173,
+      "unresolved": []
+    },
+    {
+      "source": "council-add-3",
+      "occurrences": 3267,
+      "rows": 3267,
+      "unresolved": [
+        {
+          "code": "84238220",
+          "page": 159,
+          "raw": "                      8423 82 20 or 8423 89 20"
+        },
+        {
+          "code": "85143210",
+          "page": 248,
+          "raw": "                      8514 32 10 or 8514 39 10"
+        }
+      ]
+    },
+    {
+      "source": "council-add-4",
+      "occurrences": 6057,
+      "rows": 6057,
+      "unresolved": []
+    },
+    {
+      "source": "council-add-5",
+      "occurrences": 5362,
+      "rows": 5362,
+      "unresolved": []
+    }
+  ],
+  "reviewRows": 20,
+  "nonAdValorem": 1076,
+  "stageCounts": {
+    "A": 17802,
+    "B7": 508,
+    "X": 238,
+    "B3": 178,
+    "B3(EP)": 12,
+    "C": 173,
+    "TRQ-GA": 1,
+    "TRQ -SC": 2,
+    "TRQ-MR": 3,
+    "TRQ-SC": 1,
+    "C(EP)": 10,
+    "B5": 1943,
+    "TRQ-MS": 1,
+    "D": 214,
+    "TRQ-SA": 1,
+    "TRQ -CT": 5,
+    "TRQ-TL": 3,
+    "TRQ-CT": 4,
+    "TRQ -SU": 1,
+    "TRQ -HS": 6,
+    "TRQ-HS": 11,
+    "TRQ-HS / B5": 4,
+    "TRQ -MR": 1,
+    "UNRESOLVED": 10,
+    "B5 50": 1,
+    "MOP 50": 7,
+    "TRQ-WI": 17,
+    "TRQ-SP": 19
+  },
+  "complete": false,
+  "limitations": [
+    "Full official Council PDFs acquired where reachable; extraction is automated and not independently certified.",
+    "Official expected line counts and independent nomenclature reconciliation are pending.",
+    "Historical GSP and current MFN observations are not ingested. Agreement base rates are not substitutes.",
+    "Specific, compound, entry-price and TRQ duties remain raw; conditional duties are not converted to ad valorem equivalents.",
+    "Product-specific origin rules require reading Annex 3-B; no automatic origin eligibility determination.",
+    "No validated line-level COMEXT/BPS joins or classification concordances are currently published.",
+    "Scenario years are relative to entry into force; no legal calendar start date is assumed."
+  ]
+}
