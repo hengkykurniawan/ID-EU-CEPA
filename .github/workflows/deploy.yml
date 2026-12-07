@@ -76,7 +76,12 @@ jobs:
             const current=await github.request('GET /repos/{owner}/{repo}/pages',context.repo);
             console.log('Pages build source:',current.data.build_type);
             if(current.data.build_type!=='workflow') {
-              await github.request('PUT /repos/{owner}/{repo}/pages',{...context.repo,build_type:'workflow'});
+              try {
+                await github.request('PUT /repos/{owner}/{repo}/pages',{...context.repo,build_type:'workflow'});
+              } catch(e) {
+                if(e.status!==403) throw e;
+                core.warning('Repository admin must select Settings > Pages > Source > GitHub Actions. Trying the separately authorised Pages deployment API.');
+              }
             }
       - uses: actions/configure-pages@v5
         with:
