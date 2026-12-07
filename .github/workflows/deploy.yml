@@ -11,7 +11,7 @@ permissions:
   contents: read
 concurrency:
   group: pages-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 jobs:
   build:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
@@ -42,7 +42,8 @@ jobs:
       - run: npm run build
       - name: Validate published data
         run: node scripts/validate.mjs
-      - run: npx playwright install --with-deps chromium
+      - name: Verify runner browser
+        run: google-chrome --version
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v4
         if: always()
@@ -98,7 +99,8 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - name: Verify runner browser
+        run: google-chrome --version
       - name: Verify rendered production application
         env:
           PRODUCTION_URL: ${{ steps.deployment.outputs.page_url }}

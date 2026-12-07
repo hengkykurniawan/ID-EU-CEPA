@@ -2,7 +2,7 @@ import {chromium,expect} from '@playwright/test';
 import fs from 'node:fs/promises';
 const url=process.env.PRODUCTION_URL || 'https://hengkykurniawan.github.io/ID-EU-CEPA/';
 if(!url.startsWith('https://hengkykurniawan.github.io/ID-EU-CEPA/'))throw Error('Unexpected production URL');
-const browser=await chromium.launch();
+const browser=await chromium.launch({channel:process.env.CI?'chrome':undefined});
 await fs.mkdir('test-results',{recursive:true});
 try{
   for(const [name,viewport] of [['desktop',{width:1440,height:1000}],['mobile',{width:390,height:844}]]){
