@@ -7,7 +7,7 @@
     },
     "ID": {
       "expected": null,
-      "observed": 6057,
+      "observed": 11419,
       "verified": false
     }
   },
@@ -36,24 +36,30 @@
       "occurrences": 6057,
       "rows": 6057,
       "unresolved": []
+    },
+    {
+      "source": "council-add-5",
+      "occurrences": 5362,
+      "rows": 5362,
+      "unresolved": []
     }
   ],
-  "reviewRows": 7,
-  "nonAdValorem": 1070,
+  "reviewRows": 8,
+  "nonAdValorem": 1074,
   "stageCounts": {
-    "A": 13397,
+    "A": 17802,
     "B7": 508,
-    "X": 227,
+    "X": 246,
     "B3": 178,
     "B3(EP)": 12,
-    "C": 165,
+    "C": 173,
     "TRQ-GA": 1,
     "TRQ-SC": 3,
     "TRQ-MR": 4,
     "C(EP)": 10,
-    "B5": 1180,
+    "B5": 1943,
     "TRQ-MS": 1,
-    "D": 47,
+    "D": 214,
     "TRQ-SA": 1,
     "TRQ-CT": 9,
     "TRQ-TL": 3,
