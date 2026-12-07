@@ -12,19 +12,23 @@ def inventory(path):
     result=[]
     with pymupdf.open(path) as doc:
         for number,page in enumerate(doc,1):
-            text=page.get_text()
+            text=re.sub(r'\s+',' ',page.get_text())
             if 'Base rate' not in text or 'Staging' not in text:continue
             words=page.get_text('words')
             # Tariff numbers occupy the leftmost column. Description references sit farther right.
             groups=collections.defaultdict(list)
             for w in words:
-                if w[0]<100:groups[round(w[1]/3)].append(w)
+                groups[round(w[1]/3)].append(w)
+            candidates=[]
             for group in groups.values():
                 group.sort(key=lambda w:w[0])
                 for count in [1,3]:
                     s=' '.join(str(w[4]) for w in group[:count])
                     if CODE.fullmatch(s):
-                        result.append((s.replace(' ',''),number));break
+                        candidates.append((s.replace(' ',''),number,group[0][0]));break
+            if candidates:
+                left=min(c[2] for c in candidates)
+                result.extend((code,num) for code,num,x in candidates if abs(x-left)<5)
     return result
 
 def main():
