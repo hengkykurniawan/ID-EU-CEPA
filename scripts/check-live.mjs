@@ -12,9 +12,10 @@ try{
     page.on('response',r=>{if(r.url().startsWith(url)&&r.status()>=400)failures.push(`${r.status()} ${r.url()}`);});
     await page.goto(url,{waitUntil:'networkidle',timeout:60000});
     await expect(page.getByRole('heading',{name:'Indonesia–EU CEPA',exact:true})).toBeVisible();
-    await expect(page.getByRole('status')).toContainText('checked against official PDFs');
     await expect(page.locator('.error')).toHaveCount(0);
     await expect(page.locator('tbody tr .mono').first()).toBeVisible();
+    await expect(page.locator('.notice')).toHaveCount(0);
+    await expect(page.getByLabel('Comparison baseline',{exact:true})).toHaveValue('base');
     await page.screenshot({path:`test-results/live-${name}.png`,fullPage:true});
     await page.goto(url+'#tariffs');
     await page.getByLabel('Search code or commodity',{exact:true}).fill('0901');

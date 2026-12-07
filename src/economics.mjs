@@ -19,6 +19,10 @@ export function baselineRate(row, baseline) {
   const value = baseline === 'base' ? row.base : row[baseline]?.value;
   return numeric(value) ? value : null;
 }
+export function availableBaselines(rows) {
+  return ['base', ...['mfn','gsp'].filter(b => rows.some(r =>
+    (b !== 'gsp' || r.jurisdiction === 'EU') && baselineRate(r,b) !== null))];
+}
 export function compare(row, baseline, year) {
   const before = baselineRate(row, baseline), after = scheduledRate(row, year);
   const delta = before === null || after === null ? null : after - before;

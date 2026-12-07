@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {scheduledRate,summary,compare,weighted,filterRows,csvExport,validateDataset} from '../src/economics.mjs';
+import {scheduledRate,summary,compare,weighted,filterRows,csvExport,validateDataset,availableBaselines} from '../src/economics.mjs';
 const line=(overrides={})=>({id:'EU:01012100',jurisdiction:'EU',code:'01012100',classification:'CN2023',description:'Test fixture only',base:12,rawDuty:'12',stage:'B3',mfn:null,gsp:null,review:'parsed',page:1,source:'https://example.org/fixture',...overrides});
 test('four stages include initial year; final year zero',()=>{assert.deepEqual([0,1,2,3].map(y=>scheduledRate(line(),y)),[9,6,3,0]);});
 test('legal flooring and final stages across categories',()=>{assert.equal(scheduledRate(line({base:7.7,stage:'B5'}),0),6.4);for(const [stage,end] of Object.entries({B3:3,B5:5,B7:7,C:10,D:15})){assert.equal(scheduledRate(line({stage}),end),0);assert.equal(scheduledRate(line({stage}),15),0);}});
@@ -24,3 +24,10 @@ test('zero-value trade observations are not counted as products actually traded'
  assert.equal(weighted([line()],[{...trades[0],value:1}],'base',0).productsTraded,1);
 });
 test('schema rejects duplicates and negative rates',()=>{const d={schemaVersion:1,rows:[line()],trade:[],sources:[],coverage:{}};assert.equal(validateDataset(d),d);assert.throws(()=>validateDataset({...d,rows:[line(),line()]}));assert.throws(()=>validateDataset({...d,rows:[line({base:-1})]}));});
+
+test('only populated baselines are offered, including genuine zero rates',()=>{
+ assert.deepEqual(availableBaselines([line()]),['base']);
+ assert.deepEqual(availableBaselines([line({mfn:{value:0},gsp:{value:2}})]),['base','mfn','gsp']);
+ assert.deepEqual(availableBaselines([line({mfn:{value:null},gsp:{value:null}})]),['base']);
+ assert.deepEqual(availableBaselines([line({jurisdiction:'ID',gsp:{value:0}})]),['base']);
+});

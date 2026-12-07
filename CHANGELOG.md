@@ -25,3 +25,11 @@
 - Bound audit evidence to a schedule fingerprint, serialized dataset updates and blocked stale proof from publication.
 - Added exact deployed-dataset hash verification and explicit completed/pending checks in the Data Centre.
 - Distinguished missing observations from zero tariffs and exposed available product-trade years.
+
+## 7 December 2026 — remove the global coverage banner and empty comparisons
+
+- Removed the repeated coverage banner for independently checked official schedules; full coverage evidence remains in the Data Centre.
+- Baseline selectors and commodity comparisons now show only baselines with actual rates. Missing MFN/GSP data are not presented as zero or offered as empty comparisons.
+- Changing direction or importing another dataset resets an unavailable baseline to the agreement base.
+- Kept loading, missing-dataset, local-import and extraction-review notices.
+- Moved the detailed quality table off the executive dashboard; no tariff data or audit evidence were deleted.

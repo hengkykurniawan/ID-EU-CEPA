@@ -5,3 +5,12 @@ export function validationStatus(data){
    mfn:rows.filter(r=>r.mfn?.value!=null).length,gsp:eu.filter(r=>r.gsp?.value!=null).length,
    eu:eu.length,tradeLines:(data.trade||[]).filter(r=>/^\d{8}$/.test(r.code)).length};
 }
+
+export function dataNoticeKind(data,loading=false){
+ if(loading)return 'loading';
+ const s=validationStatus(data);
+ if(!s.total)return 'empty';
+ if(data.status==='local-import-unverified')return 'local-import';
+ if(!s.inventoryPassed||s.reviewRows>0)return 'review';
+ return null;
+}

@@ -1,6 +1,6 @@
 import {useMemo,useState} from 'react';
 import Chart from './Chart';
-import {compare,summary,scheduledRate,weighted} from './economics.mjs';
+import {compare,summary,scheduledRate,weighted,availableBaselines} from './economics.mjs';
 import type {TariffLine,TradeRow,Baseline,Dataset} from './types';
 import {fmt} from './TariffTable';
 import {Research} from './Research';
@@ -51,7 +51,7 @@ export function Commodity(p:Props&{selected:TariffLine|null;onSelect:(r:TariffLi
   const c=r?compare(r,p.baseline,p.year):null;const r2=p.rows.find(x=>x.id===other);
   return <section className="panel"><h2>{p.t('product')}</h2><label>{p.t('select')}<select value={r?.id||''} onChange={e=>{const v=p.rows.find(x=>x.id===e.target.value);if(v)p.onSelect(v);}}><option value="">{p.t('select')}</option>{p.rows.map(x=><option key={x.id} value={x.id}>{x.code} · {x.description.slice(0,150)}</option>)}</select></label>
   {r&&c?<><h3 className="product-heading"><span className="mono">{r.code}</span> {r.description}</h3><p className="note">{r.hierarchy}</p><div className="detail-grid"><div><small>{p.t('raw')}</small><strong>{r.rawDuty||'—'}</strong></div><div><small>{p.t('stage')}</small><strong>{r.stage}</strong></div><div><small>{p.t('before')}</small><strong>{fmt(c.before)}</strong></div><div><small>{p.t('after')}</small><strong>{fmt(c.after)}</strong></div></div>
-  <div className="table-scroll"><table><thead><tr><th>{p.t('baseline')}</th><th>{p.t('before')}</th><th>{p.t('after')}</th><th>{p.t('delta')}</th></tr></thead><tbody>{(['base','mfn','gsp'] as const).map(b=>{const x=compare(r,b,p.year);return <tr key={b}><td>{p.t(b)}<small>{b==='base'?'2023-01-01':r[b]?.date||p.t('missing')}</small></td><td>{fmt(x.before)}</td><td>{fmt(x.after)}</td><td>{fmt(x.delta)}</td></tr>;})}</tbody></table></div>
+  <div className="table-scroll"><table><thead><tr><th>{p.t('baseline')}</th><th>{p.t('before')}</th><th>{p.t('after')}</th><th>{p.t('delta')}</th></tr></thead><tbody>{(availableBaselines([r]) as Baseline[]).map(b=>{const x=compare(r,b,p.year);return <tr key={b}><td>{p.t(b)}<small>{b==='base'?'2023-01-01':r[b]?.date||p.t('missing')}</small></td><td>{fmt(x.before)}</td><td>{fmt(x.after)}</td><td>{fmt(x.delta)}</td></tr>;})}</tbody></table></div>
   <div className="inline-form"><label>{p.t('value')}<input type="number" min="0" value={value} onChange={e=>setValue(Math.max(0,Number(e.target.value)||0))}/></label><label>{p.t('utilisation')}<input type="number" min="0" max="100" value={use} onChange={e=>setUse(Math.min(100,Math.max(0,Number(e.target.value)||0)))}/></label><div className="saving-output"><small>{p.t('savings')} · {p.id?'skenario pengguna':'user scenario'}</small><strong>{c.delta==null?'—':'€'+fmt(-c.delta/100*value*use/100)}</strong></div></div>
   <p>{r.notes}</p><p><a href={`${r.source}#page=${r.page}`} target="_blank" rel="noreferrer">{p.t('source')} · PDF {r.page} ↗</a> · {r.classification} · {p.t('review')}: {r.review}</p>
   <label>{p.t('comparison')}<select value={other} onChange={e=>setOther(e.target.value)}><option value="">{p.t('select')}</option>{p.rows.filter(x=>x.id!==r.id).map(x=><option key={x.id} value={x.id}>{x.code} · {x.description.slice(0,100)}</option>)}</select></label>
