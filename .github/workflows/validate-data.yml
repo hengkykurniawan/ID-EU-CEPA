@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install pymupdf==1.26.5
+      - run: pip install pymupdf==1.26.5 openpyxl==3.1.5
       - run: python scripts/audit_schedules.py
       - run: python scripts/acquire_comparisons.py
       - uses: actions/setup-node@v4
