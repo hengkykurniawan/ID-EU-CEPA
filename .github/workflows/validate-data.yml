@@ -26,6 +26,7 @@ jobs:
           python-version: '3.12'
       - run: pip install pymupdf==1.26.5
       - run: python scripts/audit_schedules.py
+      - run: python scripts/acquire_comparisons.py
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -37,7 +38,7 @@ jobs:
         run: |
           git config user.name 'cepa-data-bot'
           git config user.email 'cepa-data-bot@users.noreply.github.com'
-          git add public/data/observatory.json public/data/quality.json public/data/validation.json public/data/extraction-review.json DATA_QUALITY_REPORT.md
+          git add public/data/observatory.json public/data/quality.json public/data/validation.json public/data/extraction-review.json public/data/line-trade-acquisition.json public/data/taric-acquisition.json DATA_QUALITY_REPORT.md
           git diff --cached --quiet || git commit -m 'data: record independent PDF inventory and reviewed duty continuations'
           git pull --rebase origin main
           git push

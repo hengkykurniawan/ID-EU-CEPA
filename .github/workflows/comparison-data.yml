@@ -1,7 +1,5 @@
 name: Acquire comparison data
 on:
-  push:
-    paths: ['scripts/acquire_comparisons.py','.github/workflows/comparison-data.yml']
   workflow_dispatch:
 permissions:
   contents: write
