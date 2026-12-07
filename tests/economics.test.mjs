@@ -12,5 +12,10 @@ test('weighted rates require exact classification and same denominator',()=>{con
 test('filters preserve direction and prefixes',()=>{assert.equal(filterRows([line(),line({jurisdiction:'ID'})],{direction:'ID-EU',prefix:'0101'}).length,1);assert.equal(filterRows([line()],{query:'fixture'}).length,1);});
 test('CSV preserves leading codes, provenance, quotes and formula protection',()=>{const text=csvExport([line({description:'=1+1,"test"'})],'base',0);assert.match(text,/"01012100"/);assert.match(text,/"'=1\+1,""test"""/);assert.match(text,/2023-01-01/);});
 test('invalid years rejected',()=>{for(const y of [-1,16,0.5,NaN])assert.throws(()=>scheduledRate(line(),y));});
+test('aggregate TOTAL and HS observations do not inflate detailed trade denominators',()=>{
+ const trades=[{code:'01012100',classification:'CN2023',currency:'EUR',value:100},{code:'TOTAL',classification:'AGGREGATE',currency:'EUR',value:100},{code:'01',classification:'AGGREGATE',currency:'EUR',value:100}];
+ const w=weighted([line()],trades,'base',0);assert.equal(w.observed,100);assert.equal(w.coverage,100);assert.equal(w.savings,3);
+ assert.equal(weighted([line()],trades.slice(1),'base',0).coverage,null);
+});
 test('full elimination can be known for a specific duty without an AVE',()=>{assert.equal(scheduledRate(line({base:null,stage:'B5'}),4),null);assert.equal(scheduledRate(line({base:null,stage:'B5'}),5),0);assert.equal(compare(line({base:null,stage:'B5'}),'base',5).change,'nonComparable');});
 test('schema rejects duplicates and negative rates',()=>{const d={schemaVersion:1,rows:[line()],trade:[],sources:[],coverage:{}};assert.equal(validateDataset(d),d);assert.throws(()=>validateDataset({...d,rows:[line(),line()]}));assert.throws(()=>validateDataset({...d,rows:[line({base:-1})]}));});

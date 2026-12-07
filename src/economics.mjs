@@ -42,6 +42,8 @@ export function weighted(rows, trades, baseline, year) {
   let observed = 0, covered = 0, before = 0, after = 0, matched = 0;
   const seen = new Set();
   for (const t of trades) {
+    // TOTAL/HS aggregates can coexist with detailed CN rows; including both double-counts value.
+    if (!/^\d{8}$/.test(t.code)) continue;
     if (t.currency !== 'EUR' || !numeric(t.value)) continue;
     observed += t.value;
     const row = map.get(t.classification + ':' + t.code);
