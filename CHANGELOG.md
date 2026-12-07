@@ -1,5 +1,12 @@
 # Changelog
 
+## Deployment repair · 2026-12-07
+
+- Identified blank-page cause: branch/Jekyll publishing served the uncompiled React entry point while the compiled deployment was blocked by browser-test failures.
+- Added explicit filter accessibility names, precise browser-test selectors, and protection against an in-flight official dataset request overwriting a local import.
+- Added explicit Pages Actions-source selection and live desktop/mobile rendering checks after deployment.
+- Added a visible bootstrap message and JavaScript-disabled explanation so a missing client script does not produce an entirely empty document.
+
 ## 0.1.0 · 2026-12-07
 
 - Renamed repository to ID-EU-CEPA and aligned the target project Pages path.

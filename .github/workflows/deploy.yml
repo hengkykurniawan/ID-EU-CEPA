@@ -93,3 +93,18 @@ jobs:
           assert urllib.request.urlopen(url+'data/observatory.json').status==200
           print('Verified:',url)
           PY
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Verify rendered production application
+        env:
+          PRODUCTION_URL: ${{ steps.deployment.outputs.page_url }}
+        run: node scripts/check-live.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: production-browser-verification
+          path: test-results
