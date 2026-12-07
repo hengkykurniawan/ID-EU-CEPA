@@ -1,0 +1,33 @@
+name: Acquire official CEPA sources
+on:
+  push:
+    paths: ['scripts/acquire.py', '.github/workflows/acquire.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: acquisition
+  cancel-in-progress: false
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pypdf==6.1.1
+      - run: python scripts/acquire.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: official-source-audit
+          path: data/raw
+          retention-days: 30
+      - name: Commit acquisition report
+        run: |
+          git config user.name 'cepa-data-bot'
+          git config user.email 'cepa-data-bot@users.noreply.github.com'
+          git add public/data/acquisition.json
+          git diff --cached --quiet || git commit -m 'data: record official source acquisition and diagnostics'
+          git push
