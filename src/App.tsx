@@ -6,6 +6,7 @@ import TariffTable from './TariffTable';
 import {Metrics,Evolution,Distribution,Coverage,Sectors,Commodity,Trade,Impact} from './Analytics';
 import {Methodology,Origin,Regulation,NonTariff} from './Research';
 import {downloadBlob} from './exports';
+import DataNotice from './DataNotice';
 
 const empty:Dataset={schemaVersion:1,generatedAt:null,status:'not-loaded',rows:[],trade:[],sources,coverage:{EU:{expected:null,observed:0,verified:false},ID:{expected:null,observed:0,verified:false}},limitations:[]};
 const stored=(key:string,fallback:string)=>{try{return localStorage.getItem(key)||fallback;}catch{return fallback;}};
@@ -38,7 +39,7 @@ export default function App() {
   <aside className={nav?'sidebar open':'sidebar'}><a className="brand" href="#dashboard" aria-label="CEPA Observatory"><span className="flag-eu" aria-hidden="true">✦</span><span className="flag-id" aria-hidden="true"/><span className="brand-word">CEPA</span></a><nav aria-label={id?'Modul observatorium':'Observatory modules'}>{modules.map((m,i)=><a key={m[0]} href={'#'+m[0]} aria-current={mod[0]===m[0]?'page':undefined} onClick={()=>setNav(false)}><span className="nav-number">{String(i+1).padStart(2,'0')}</span>{m[id?2:1]}</a>)}</nav><div className="sidebar-bottom">{id?'Sumber resmi. Asumsi terbuka.':'Official sources. Open assumptions.'}<a href="https://github.com/hengkykurniawan/ID-EU-CEPA" target="_blank" rel="noreferrer">GitHub ↗</a></div></aside>
   <div className="workspace"><header><button className="menu-button" aria-label={t('menu')} aria-expanded={nav} onClick={()=>setNav(v=>!v)}>☰</button><div className="masthead"><h1>Indonesia–EU CEPA</h1><p>{t('subtitle')}</p></div><div className="preferences"><button aria-pressed={!id} onClick={()=>setLang('en')}>EN</button><button aria-pressed={id} onClick={()=>setLang('id')}>ID</button><span/><button onClick={()=>setDark(d=>!d)} aria-label={dark?t('light'):t('dark')}>{dark?'☀':'☾'} <span>{dark?t('light'):t('dark')}</span></button></div></header>
   <main id="content"><div className="page-heading"><h2>{mod[id?2:1]}</h2><span className="updated">{dataset.generatedAt?new Date(dataset.generatedAt).toISOString().slice(0,10):'2026-12-07'}</span></div>
-  <div className="notice" role="status"><span aria-hidden="true">ⓘ</span><div>{loading?(id?'Memuat data resmi…':'Loading official data…'):t('pending')}{dataset.status==='local-import-unverified'&&<strong> · {t('imported')}</strong>}</div></div>{loadError&&<div className="error" role="alert">{t('error')} {loadError}</div>}
+  <DataNotice data={dataset} loading={loading} id={id}/>{loadError&&<div className="error" role="alert">{t('error')} {loadError}</div>}
   <section className="filters" aria-label={t('filter')}>
   <label>{t('direction')}<select aria-label={t('direction')} value={direction} onChange={e=>{setDirection(e.target.value);reset();setSelectedId('');}}><option value="ID-EU">Indonesia → EU</option><option value="EU-ID">EU → Indonesia</option></select></label>
   <label>{t('member')}<select aria-label={t('member')} value={member} onChange={e=>setMember(e.target.value)}>{members.map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></label>

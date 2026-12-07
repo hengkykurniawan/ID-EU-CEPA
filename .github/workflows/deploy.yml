@@ -5,7 +5,7 @@ on:
   pull_request:
   workflow_dispatch:
   workflow_run:
-    workflows: ['Acquire official CEPA sources', 'pages build and deployment']
+    workflows: ['Acquire official CEPA sources', 'Independently validate tariff data', 'pages build and deployment']
     types: [completed]
 permissions:
   contents: read

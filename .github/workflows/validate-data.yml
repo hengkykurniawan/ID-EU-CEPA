@@ -1,0 +1,43 @@
+name: Independently validate tariff data
+on:
+  push:
+    paths: ['scripts/audit_schedules.py','.github/workflows/validate-data.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: acquisition
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: official-source-audit
+          run-id: 47865595189
+          github-token: ${{ github.token }}
+          path: data/raw
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pymupdf==1.26.5
+      - run: python scripts/audit_schedules.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: node scripts/validate.mjs
+      - name: Save audit evidence
+        run: |
+          git config user.name 'cepa-data-bot'
+          git config user.email 'cepa-data-bot@users.noreply.github.com'
+          git add public/data/observatory.json public/data/quality.json public/data/validation.json public/data/extraction-review.json DATA_QUALITY_REPORT.md
+          git diff --cached --quiet || git commit -m 'data: record independent PDF inventory and reviewed duty continuations'
+          git pull --rebase origin main
+          git push
