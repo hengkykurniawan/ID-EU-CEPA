@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 40">
+  <!-- European emblem: 3:2 proportions, twelve upright stars; circle radius H/3, star radius H/18.
+       Reference: https://european-union.europa.eu/principles-countries-history/symbols/european-flag_en -->
+  <rect width="60" height="40" fill="#003399"/>
+  <defs><polygon id="star" points="0.000000,-2.222222 0.498920,-0.686704 2.113459,-0.686704 0.807269,0.262298 1.306189,1.797816 0.000000,0.848813 -1.306189,1.797816 -0.807269,0.262298 -2.113459,-0.686704 -0.498920,-0.686704"/></defs>
+  <g fill="#FFCC00">
+    <use href="#star" x="30.000000" y="6.666667"/>
+    <use href="#star" x="36.666667" y="8.452995"/>
+    <use href="#star" x="41.547005" y="13.333333"/>
+    <use href="#star" x="43.333333" y="20.000000"/>
+    <use href="#star" x="41.547005" y="26.666667"/>
+    <use href="#star" x="36.666667" y="31.547005"/>
+    <use href="#star" x="30.000000" y="33.333333"/>
+    <use href="#star" x="23.333333" y="31.547005"/>
+    <use href="#star" x="18.452995" y="26.666667"/>
+    <use href="#star" x="16.666667" y="20.000000"/>
+    <use href="#star" x="18.452995" y="13.333333"/>
+    <use href="#star" x="23.333333" y="8.452995"/>
+  </g>
+</svg>

@@ -61,3 +61,51 @@ test('dated baseline options disappear and reset safely when a new import has no
  await expect(baseline.locator('option')).toHaveCount(1);await expect(baseline).toHaveValue('base');
  await page.goto('#comparison');await expect(page.getByRole('cell',{name:'9',exact:true}).first()).toBeVisible();
 });
+
+test('branding, current year and numbered pagination work after filtering',async({page},info)=>{
+ await page.goto('#tariffs');
+ await expect(page.locator('.table-section tbody tr .mono').first()).toBeVisible();
+ const currentYear=new Intl.DateTimeFormat('en',{year:'numeric',timeZone:'Europe/Amsterdam'}).format(new Date());
+ await expect(page.locator('.sidebar-bottom')).toHaveText(currentYear);
+ await expect(page.locator('.sidebar-bottom a')).toHaveCount(0);
+ await expect(page.locator('.masthead p')).toHaveText('Economic Observatory for Comprehensive Economic Partnership Agreement');
+ await expect(page.locator('footer')).toContainText('Indonesia-EU CEPA observatory. Created by Hengky Kurniawan. Submit error and mistake to hengky (at) gmail dot com');
+ if(info.project.name==='mobile'){
+   await page.getByRole('button',{name:'Open navigation',exact:true}).click();
+   await expect(page.locator('.sidebar')).toHaveClass(/open/);
+   const header=await page.locator('header').boundingBox(),sidebar=await page.locator('.sidebar').boundingBox();
+   expect(sidebar!.y).toBeGreaterThanOrEqual(header!.y+header!.height-1);
+ }
+ const flag=page.locator('img.flag-eu');
+ await expect(flag).toBeVisible();
+ expect(await flag.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0)).toBe(true);
+ const flagResponse=await page.request.get((await flag.getAttribute('src'))!);
+ expect((await flagResponse.text()).match(/<use /g)).toHaveLength(12);
+ if(info.project.name==='mobile')await page.getByRole('button',{name:'Open navigation',exact:true}).click();
+ const euRows=published.rows.filter((r:{jurisdiction:string})=>r.jurisdiction==='EU'),last=Math.ceil(euRows.length/30);
+ const pages=page.getByRole('navigation',{name:'Tariff-line pages',exact:true});
+ for(let number=1;number<=5;number++)await expect(pages.getByRole('button',{name:'Go to page '+number,exact:true})).toBeVisible();
+ await pages.getByRole('button',{name:'Go to page 2',exact:true}).click();
+ await expect(page.locator('.table-section tbody tr').first()).toContainText(euRows[30].code);
+ await expect(pages.getByRole('button',{name:'Go to page 2',exact:true})).toHaveAttribute('aria-current','page');
+ await pages.getByRole('button',{name:'Go to page '+last,exact:true}).click();
+ await expect(page.locator('.page-count')).toHaveText('Page '+last+' / '+last);
+ await expect(page.locator('.table-section tbody tr').first()).toContainText(euRows[(last-1)*30].code);
+ await expect(pages.getByRole('button',{name:'Next',exact:true})).toBeDisabled();
+ await pages.getByRole('button',{name:'Go to page 1',exact:true}).click();
+ await expect(page.locator('.page-count')).toHaveText('Page 1 / '+last);
+ await pages.getByRole('button',{name:'Go to page 5',exact:true}).click();
+ await page.getByLabel('Search code or commodity',{exact:true}).fill('09011100');
+ await expect(page.locator('.page-count')).toHaveText('Page 1 / 1');
+ await expect(pages.getByRole('button',{name:'Go to page 1',exact:true})).toHaveCount(1);
+ await expect(pages.getByRole('button',{name:'Previous',exact:true})).toBeDisabled();
+ await expect(pages.getByRole('button',{name:'Next',exact:true})).toBeDisabled();
+ await page.getByRole('button',{name:'Reset filters',exact:true}).click();
+ await expect(page.locator('.page-count')).toHaveText('Page 1 / '+last);
+ await page.getByRole('button',{name:'ID',exact:true}).click();
+ await expect(page.locator('.masthead p')).toHaveText('Observatorium Ekonomi untuk Perjanjian Kemitraan Ekonomi Komprehensif');
+ await expect(page.getByRole('navigation',{name:'Halaman pos tarif',exact:true}).getByRole('button',{name:'Ke halaman '+last,exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'EN',exact:true}).click();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width+1);
+ await page.screenshot({path:`test-results/${info.project.name}-branding-pagination.png`,fullPage:true});
+});

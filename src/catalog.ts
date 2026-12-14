@@ -21,7 +21,7 @@ export const sources = [
  {id:'cbam',title:'European Commission · Carbon Border Adjustment Mechanism',url:'https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism_en',status:'reference'}
 ];
 export const dictionary:Record<string,[string,string]> = {
- subtitle:['Economic Observatory','Observatorium Ekonomi'],menu:['Open navigation','Buka navigasi'],
+ subtitle:['Economic Observatory for Comprehensive Economic Partnership Agreement','Observatorium Ekonomi untuk Perjanjian Kemitraan Ekonomi Komprehensif'],menu:['Open navigation','Buka navigasi'],
  direction:['Trade direction','Arah perdagangan'],member:['EU member state','Negara anggota UE'],baseline:['Comparison baseline','Basis perbandingan'],year:['Implementation year','Tahun implementasi'],
  base:['Agreement base · 1 Jan 2023','Tarif dasar · 1 Jan 2023'],mfn:['Current MFN · dated observations','MFN terkini · observasi bertanggal'],gsp:['Historical GSP · dated observations','GSP historis · observasi bertanggal'],
  pending:['Coverage verification pending. Extracted schedules are research inputs; completeness and legal applicability require verification.','Verifikasi cakupan belum selesai. Hasil ekstraksi merupakan input riset; kelengkapan dan keberlakuan hukum perlu diverifikasi.'],
@@ -32,7 +32,7 @@ export const dictionary:Record<string,[string,string]> = {
  missing:['Unavailable','Belum tersedia'],observed:['Extracted lines','Pos hasil ekstraksi'],expected:['Official expected count','Jumlah resmi pembanding'],unverified:['Not independently reconciled','Belum direkonsiliasi independen'],
  search:['Search code or commodity','Cari kode atau komoditas'],all:['All','Semua'],level:['Classification level','Tingkat klasifikasi'],group:['Commodity group','Kelompok komoditas'],change:['Tariff change','Perubahan tarif'],
  product:['Commodity','Komoditas'],description:['Official description','Uraian resmi'],stage:['Staging category','Kategori tahapan'],before:['Before (%)','Sebelum (%)'],after:['Scheduled CEPA (%)','Jadwal CEPA (%)'],delta:['Change (pp)','Perubahan (pp)'],raw:['Raw base duty','Bea dasar asli'],source:['Source','Sumber'],status:['Status','Status'],
- export:['Export filtered data','Ekspor data terfilter'],prev:['Previous','Sebelumnya'],next:['Next','Berikutnya'],page:['Page','Halaman'],rows:['lines','pos'],
+ export:['Export filtered data','Ekspor data terfilter'],prev:['Previous','Sebelumnya'],next:['Next','Berikutnya'],page:['Page','Halaman'],pagination:['Tariff-line pages','Halaman pos tarif'],goToPage:['Go to page','Ke halaman'],firstPage:['First page','Halaman pertama'],lastPage:['Last page','Halaman terakhir'],rows:['lines','pos'],
  scenario:['Scheduled scenario, not an applied tariff quote. Year 0 is entry into force; no calendar start date is assumed.','Skenario jadwal, bukan tarif berlaku. Tahun 0 adalah tahun mulai berlaku; tanggal kalender tidak diasumsikan.'],
  memberNote:['Member-state selection changes trade observations only. The EU customs tariff is common to all 27 member states.','Pilihan negara hanya memfilter perdagangan. Tarif kepabeanan UE sama untuk seluruh 27 negara anggota.'],
  tradeYear:['Trade observation year','Tahun observasi perdagangan'],value:['Customs value (EUR)','Nilai pabean (EUR)'],utilisation:['Preference utilisation (%)','Pemanfaatan preferensi (%)'],
