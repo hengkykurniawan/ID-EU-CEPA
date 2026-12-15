@@ -37,3 +37,5 @@ test('applied 2026 baseline uses GSP if known, MFN when GSP suspended, never agr
  assert.equal(compare(line({code:'09012100',gsp:{...gsp,date:'2023-01-01'}}),'applied',0).before,null);
  assert.equal(compare(line({jurisdiction:'ID',mfn}),'applied',0).before,7.5);
 });
+
+test('historical statutory MFN stays distinct from 2026 and agreement base',()=>{const r=line({jurisdiction:'ID',mfn2023:{value:5,date:'2023-01-01',source:'https://example.org/pmk'}});assert.equal(compare(r,'mfn2023',0).before,5);assert.equal(compare(r,'applied',0).before,null);assert.equal(compare(r,'base',0).before,12);assert.ok(availableBaselines([r]).includes('mfn2023'));});
