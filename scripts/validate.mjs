@@ -11,7 +11,7 @@ assert.equal(quality.comparisonCoverage.trade8DigitObservations,dataset.trade.fi
 for(const j of ['EU','ID']){
  const rows=dataset.rows.filter(r=>r.jurisdiction===j);
  assert.equal(dataset.coverage[j].observed,rows.length);
- for(const b of ['base','mfn','gsp']) for(let y=0;y<=15;y++){
+ for(const b of ['base','mfn','gsp','applied']) for(let y=0;y<=15;y++){
   const s=summary(rows,b,y);assert.equal(Object.values(s.counts).reduce((a,b)=>a+b),rows.length);
   assert.ok(s.dutyFree<=s.total&&s.comparable<=s.total);
  }
