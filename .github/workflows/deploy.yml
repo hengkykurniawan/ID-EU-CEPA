@@ -38,7 +38,16 @@ jobs:
               await github.rest.repos.createOrUpdateFileContents({...context.repo,path:'package-lock.json',message:'build: lock npm dependency graph',content:fs.readFileSync('package-lock.json').toString('base64')});
             }
       - run: npm test
+      - name: Acquire independent historical Indonesian MFN
+        run: |
+          python -m pip install pymupdf==1.26.7
+          python scripts/acquire_historical_mfn.py
       - run: npm run build
+      - name: Refresh comparison coverage after baseline overlay
+        run: |
+          python scripts/report_quality.py
+          cp public/data/quality.json dist/data/quality.json
+          cp public/data/observatory.json dist/data/observatory.json
       - name: Generate release evidence
         run: node scripts/release-evidence.mjs
       - name: Validate published data
