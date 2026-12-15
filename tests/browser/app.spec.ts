@@ -26,7 +26,7 @@ test('all modules load, preferences and filters work without console errors',asy
   }
   await page.goto('#tariffs');await page.getByLabel('Trade direction',{exact:true}).selectOption('EU-ID');
   await page.getByLabel('Implementation year',{exact:true}).selectOption('5');
-  await expect(page.getByLabel('Comparison baseline',{exact:true})).toHaveValue('applied');
+  await expect(page.getByLabel('Comparison baseline',{exact:true})).toHaveValue('mfn2023');
   await page.getByLabel('Search code or commodity',{exact:true}).fill('0901');
   await page.getByRole('button',{name:'Reset filters',exact:true}).click();
   await page.getByRole('button',{name:'ID',exact:true}).click();await expect(page.locator('html')).toHaveAttribute('lang','id');
