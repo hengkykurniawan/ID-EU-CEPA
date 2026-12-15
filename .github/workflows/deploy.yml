@@ -39,6 +39,8 @@ jobs:
             }
       - run: npm test
       - run: npm run build
+      - name: Generate release evidence
+        run: node scripts/release-evidence.mjs
       - name: Validate published data
         run: node scripts/validate.mjs
       - name: Verify runner browser
@@ -123,6 +125,10 @@ jobs:
       - run: npm ci
       - name: Verify runner browser
         run: google-chrome --version
+      - name: Verify deployed revision and dataset
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+        run: node scripts/verify-release.mjs
       - name: Verify rendered production application
         env:
           PRODUCTION_URL: ${{ steps.deployment.outputs.page_url }}
