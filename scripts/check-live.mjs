@@ -15,7 +15,7 @@ try{
     await expect(page.locator('.error')).toHaveCount(0);
     await expect(page.locator('tbody tr .mono').first()).toBeVisible();
     await expect(page.locator('.notice')).toHaveCount(0);
-    await expect(page.getByLabel('Comparison baseline',{exact:true})).toHaveValue('base');
+    await expect(page.getByLabel('Comparison baseline',{exact:true})).toHaveValue('applied');
     await page.screenshot({path:`test-results/live-${name}.png`,fullPage:true});
     await page.goto(url+'#tariffs');
     await page.getByLabel('Search code or commodity',{exact:true}).fill('0901');
