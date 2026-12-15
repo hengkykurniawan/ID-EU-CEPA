@@ -15,13 +15,26 @@ export function scheduledRate(row, year) {
   // Annex 2-A §7: round down to a tenth. A small epsilon only corrects FP representation.
   return Math.floor((row.base * Math.max(0, end - year) / (end + 1) + 1e-10) * 10) / 10;
 }
+export function appliedObservation(row) {
+  const date='2026-12-15';
+  const current=r=>r?.date===date&&numeric(r.value)?r:null;
+  if(row.jurisdiction==='ID')return current(row.mfn);
+  if(row.jurisdiction!=='EU')return null;
+  const suspended=['01','02','04','05','15','25','26','27','44'].includes(row.code.slice(0,2));
+  const mfn=current(row.mfn),gsp=current(row.gsp);
+  if(suspended||mfn?.value===0)return mfn;
+  if(gsp)return gsp;
+  return null;
+}
+export function baselineObservation(row, baseline) {
+  return baseline==='applied'?appliedObservation(row):baseline==='base'?null:row[baseline];
+}
 export function baselineRate(row, baseline) {
-  const value = baseline === 'base' ? row.base : row[baseline]?.value;
+  const value = baseline === 'base' ? row.base : baselineObservation(row,baseline)?.value;
   return numeric(value) ? value : null;
 }
 export function availableBaselines(rows) {
-  return ['base', ...['mfn','gsp'].filter(b => rows.some(r =>
-    (b !== 'gsp' || r.jurisdiction === 'EU') && baselineRate(r,b) !== null))];
+  return ['applied','base','mfn', ...(rows.some(r=>r.jurisdiction==='EU')?['gsp']:[])];
 }
 export function compare(row, baseline, year) {
   const before = baselineRate(row, baseline), after = scheduledRate(row, year);
@@ -76,7 +89,7 @@ export function csvCell(value) {
 export function csvExport(rows, baseline, year) {
   return '\uFEFF' + [
     ['jurisdiction','code','classification','description','base_raw','stage','baseline','baseline_date','before_pct','cepa_scheduled_pct','delta_pp','change','source','pdf_page','review'],
-    ...rows.map(r => {const c=compare(r,baseline,year); return [r.jurisdiction,r.code,r.classification,r.description,r.rawDuty,r.stage,baseline,baseline==='base'?'2023-01-01':r[baseline]?.date,c.before,c.after,c.delta,c.change,r.source,r.page,r.review];})
+    ...rows.map(r => {const c=compare(r,baseline,year); return [r.jurisdiction,r.code,r.classification,r.description,r.rawDuty,r.stage,baseline,baseline==='base'?'2023-01-01':baselineObservation(r,baseline)?.date,c.before,c.after,c.delta,c.change,r.source,r.page,r.review];})
   ].map(row=>row.map(csvCell).join(',')).join('\r\n');
 }
 export function validateDataset(data) {
