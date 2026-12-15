@@ -4,6 +4,7 @@ import {compare,summary,scheduledRate,weighted,availableBaselines} from './econo
 import type {TariffLine,TradeRow,Baseline,Dataset} from './types';
 import {fmt} from './TariffTable';
 import {Research} from './Research';
+import {ImpactLab} from './ImpactLab';
 import {validationStatus} from './validation-status.mjs';
 type Props={rows:TariffLine[];baseline:Baseline;year:number;dark:boolean;t:(s:string)=>string;id:boolean};
 export function Empty({t}:{t:(s:string)=>string}) {return <div className="empty"><div className="empty-symbol" aria-hidden="true">▥</div><strong>{t('empty')}</strong><p>{t('emptyBody')}</p></div>;}
@@ -67,4 +68,4 @@ export function Trade(p:Props&{trades:TradeRow[];history:TradeRow[];mode:'trade'
   {p.mode==='trade'&&totals.length>0&&<><h3>{p.id?'Perdagangan barang total 2015–2025':'Total goods trade 2015–2025'}</h3><Chart dark={p.dark} label={p.id?'Perdagangan barang dalam EUR':'Goods trade in EUR'} option={{tooltip:{trigger:'axis'},grid:{left:65,right:20,top:25,bottom:35},xAxis:{type:'category',data:totals.map(r=>r.year)},yAxis:{type:'value',name:'EUR bn',axisLabel:{formatter:(v:number)=>(v/1e9).toFixed(1)}},series:[{type:'line',data:totals.map(r=>r.value),itemStyle:{color:'#08765b'}}]}}/><p className="note">{p.id?'Agregat barang total digunakan untuk konteks, bukan untuk menghitung tarif tertimbang per produk.':'Total-goods aggregates provide context and are not used to calculate product-level weighted tariffs.'}</p></>}
   <p className="note">{p.id?'Eurostat mencatat impor CIF dan ekspor FOB. BPS dan Eurostat dapat berbeda akibat valuasi, negara mitra, waktu dan perdagangan melalui negara ketiga. Jangan menjumlahkan agregat UE dengan negara anggota.':'Eurostat records CIF imports and FOB exports. BPS and Eurostat can differ through valuation, partner attribution, timing and third-country routing. Do not add the EU aggregate to member states.'}</p></section>;
 }
-export function Impact(p:Props&{selected:TariffLine|null;onSelect:(r:TariffLine)=>void}) {return <><Commodity {...p}/><Research id={p.id}/></>;}
+export function Impact(p:Props&{selected:TariffLine|null;onSelect:(r:TariffLine)=>void}) {return <><Commodity {...p}/><ImpactLab row={p.selected} baseline={p.baseline} year={p.year} id={p.id}/><Research id={p.id}/></>;}
