@@ -16,4 +16,4 @@ export interface Dataset {
   coverage: { EU: {expected: number|null; observed: number; verified: boolean}; ID: {expected: number|null; observed: number; verified: boolean} };
   limitations: string[];
 }
-export type Baseline = 'base'|'mfn'|'gsp';
+export type Baseline = 'base'|'mfn'|'gsp'|'applied';
