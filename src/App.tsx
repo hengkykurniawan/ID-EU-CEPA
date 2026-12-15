@@ -16,7 +16,7 @@ export default function App() {
   const headerRef=useRef<HTMLElement|null>(null);
   const [lang,setLang]=useState(stored('cepa-lang','en')),[dark,setDark]=useState(stored('cepa-theme','light')==='dark');
   const [module,setModule]=useState(location.hash.slice(1)||'dashboard'),[nav,setNav]=useState(false);
-  const [direction,setDirection]=useState('ID-EU'),[member,setMember]=useState('EU27_2020'),[baseline,setBaseline]=useState<Baseline>('base'),[year,setYear]=useState(0);
+  const [direction,setDirection]=useState('ID-EU'),[member,setMember]=useState('EU27_2020'),[baseline,setBaseline]=useState<Baseline>('applied'),[year,setYear]=useState(0);
   const [tradeYear,setTradeYear]=useState(2023),[query,setQuery]=useState(''),[level,setLevel]=useState(2),[prefix,setPrefix]=useState(''),[change,setChange]=useState('all');
   const [selectedId,setSelectedId]=useState('');
   const id=lang==='id';
@@ -28,7 +28,7 @@ export default function App() {
   useEffect(()=>{const controller=new AbortController();sourceRequest.current=controller;fetch(`${import.meta.env.BASE_URL}data/observatory.json`,{signal:controller.signal,cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(`HTTP ${r.status}: data/observatory.json`);return r.json();}).then(j=>{if(!controller.signal.aborted)setDataset(validateDataset(j) as Dataset);}).catch(e=>{if(e.name!=='AbortError')setLoadError(String(e));}).finally(()=>{if(!controller.signal.aborted)setLoading(false);});return()=>controller.abort();},[]);
   const directionRows=useMemo<TariffLine[]>(()=>filterRows(dataset.rows,{direction}),[dataset.rows,direction]);
   const baselines=useMemo(()=>availableBaselines(directionRows) as Baseline[],[directionRows]);
-  useEffect(()=>{if(!baselines.includes(baseline))setBaseline('base');},[baselines,baseline]);
+  useEffect(()=>{if(!baselines.includes(baseline))setBaseline('applied');},[baselines,baseline]);
   const groups=useMemo(()=>{const map=new Map<string,string>();directionRows.forEach(r=>{const code=r.code.slice(0,level);if(!map.has(code))map.set(code,level===8?r.description:`HS${level} ${code}`);});return [...map].sort(([a],[b])=>a.localeCompare(b));},[directionRows,level]);
   const rows=useMemo<TariffLine[]>(()=>filterRows(dataset.rows,{direction,query,prefix,change,baseline,year}),[dataset.rows,direction,query,prefix,change,baseline,year]);
   const selected=rows.find(r=>r.id===selectedId)||rows[0]||null;
@@ -46,11 +46,11 @@ export default function App() {
   <main id="content"><div className="page-heading"><h2>{mod[id?2:1]}</h2><span className="updated">{dataset.generatedAt?new Date(dataset.generatedAt).toISOString().slice(0,10):'2026-12-07'}</span></div>
   <DataNotice data={dataset} loading={loading} id={id}/>{loadError&&<div className="error" role="alert">{t('error')} {loadError}</div>}
   <section className="filters" aria-label={t('filter')}>
-  <label>{t('direction')}<select aria-label={t('direction')} value={direction} onChange={e=>{setDirection(e.target.value);reset();setSelectedId('');}}><option value="ID-EU">Indonesia → EU</option><option value="EU-ID">EU → Indonesia</option></select></label>
+  <label>{t('direction')}<select aria-label={t('direction')} value={direction} onChange={e=>{setDirection(e.target.value);setBaseline('applied');reset();setSelectedId('');}}><option value="ID-EU">Indonesia → EU</option><option value="EU-ID">EU → Indonesia</option></select></label>
   <label>{t('member')}<select aria-label={t('member')} value={member} onChange={e=>setMember(e.target.value)}>{members.map(([v,n])=><option key={v} value={v}>{n}</option>)}</select></label>
   <label>{t('baseline')}<select aria-label={t('baseline')} value={baseline} onChange={e=>setBaseline(e.target.value as Baseline)}>{baselines.map(b=><option key={b} value={b}>{t(b)}</option>)}</select></label>
   <label>{t('year')}<select aria-label={t('year')} value={year} onChange={e=>setYear(+e.target.value)}>{Array.from({length:16},(_,i)=><option key={i} value={i}>{id?'Tahun':'Year'} {i}{i===0?' · '+(id?'mulai berlaku':'entry into force'):''}</option>)}</select></label>
-  </section><p className="context-note">{t('scenario')} {t('memberNote')}</p>
+  </section><p className="context-note">{t('scenario')} {t('memberNote')}</p><p className="context-note">{id?'Basis aktual: 15 Desember 2026, GSP jika terverifikasi; MFN jika GSP tidak berlaku. GSP Indonesia berakhir 1 Januari 2027. Data kosong tidak diganti tarif dasar.':'Applied baseline: 15 December 2026, eligible GSP where verified; MFN where GSP is unavailable by law. Indonesia exits GSP on 1 January 2027. Missing rates are not replaced with the agreement base.'} <a href="https://eur-lex.europa.eu/eli/reg_del/2025/1951/oj/eng">EU 2025/1951 ↗</a></p>
   {!['origin','regulation','nontariff','data','methodology'].includes(module)&&<section className="product-filters"><label className="search">{t('search')}<input aria-label={t('search')} type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="0901, coffee, footwear…"/></label><label>{t('level')}<select aria-label={t('level')} value={level} onChange={e=>{setLevel(+e.target.value);setPrefix('');}}>{[2,4,6,8].map(l=><option key={l} value={l}>{l===8?(direction==='ID-EU'?'CN8':'BTKI8'):'HS'+l}</option>)}</select></label><label className="group-filter">{t('group')}<select aria-label={t('group')} value={prefix} onChange={e=>setPrefix(e.target.value)}><option value="">{t('all')}</option>{groups.map(([c,d])=><option key={c} value={c}>{c} · {d.slice(0,110)}</option>)}</select></label><label>{t('change')}<select aria-label={t('change')} value={change} onChange={e=>setChange(e.target.value)}>{['all','reduction','increase','unchanged','nonComparable'].map(k=><option key={k} value={k}>{t(k)}</option>)}</select></label><button className="reset" onClick={reset}>{t('reset')}</button></section>}
   {module==='dashboard'&&<><Metrics {...p} trades={trades}/><div className="split"><Evolution {...p}/><Distribution {...p}/></div></>}
   {module==='tariffs'&&<Distribution {...p}/>}
