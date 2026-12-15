@@ -30,6 +30,7 @@ def refresh_reports():
     eu = [r for r in rows if r['jurisdiction'] == 'EU']
     coverage = {
         'tariffLines': len(rows),
+        'historicalMfn2023Numeric': sum(r.get('mfn2023') is not None for r in rows),
         'currentMfnNumeric': sum(r.get('mfn') is not None for r in rows),
         'historicalEuGspNumeric': sum(r.get('gsp') is not None for r in eu),
         'euTariffLines': len(eu),
@@ -63,6 +64,7 @@ def refresh_reports():
     report += f'\n\nSimple base-rate and staging comparisons: {matched:,}/{eligible:,}; mismatches: {sum(len(r["mismatches"]) for r in rates)}. '
     report += f'Extraction review flags: {quality["reviewRows"]}. Specific/compound/unresolved numeric bases: {quality["nonAdValorem"]:,}; these are not treated as zero.\n\n'
     report += '| Comparison input | Available |\n|---|---:|\n'
+    report += f'| Independent MFN snapshot, 1 Jan 2023 | {coverage["historicalMfn2023Numeric"]}/{len(rows)} |\n'
     report += f'| Dated numeric MFN rates | {coverage["currentMfnNumeric"]}/{len(rows)} |\n'
     report += f'| Dated historical EU GSP rates | {coverage["historicalEuGspNumeric"]}/{len(eu)} |\n'
     report += f'| Eight-digit trade observations | {coverage["trade8DigitObservations"]} |\n\n'
