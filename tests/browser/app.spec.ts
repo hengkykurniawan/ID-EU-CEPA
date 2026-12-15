@@ -26,7 +26,7 @@ test('all modules load, preferences and filters work without console errors',asy
   }
   await page.goto('#tariffs');await page.getByLabel('Trade direction',{exact:true}).selectOption('EU-ID');
   await page.getByLabel('Implementation year',{exact:true}).selectOption('5');
-  await expect(page.getByLabel('Comparison baseline',{exact:true})).toHaveValue('base');
+  await expect(page.getByLabel('Comparison baseline',{exact:true})).toHaveValue('applied');
   await page.getByLabel('Search code or commodity',{exact:true}).fill('0901');
   await page.getByRole('button',{name:'Reset filters',exact:true}).click();
   await page.getByRole('button',{name:'ID',exact:true}).click();await expect(page.locator('html')).toHaveAttribute('lang','id');
@@ -58,7 +58,7 @@ test('dated baseline options disappear and reset safely when a new import has no
  await expect(baseline.locator('option')).toHaveCount(3);
  await baseline.selectOption('gsp');await expect(baseline).toHaveValue('gsp');
  await upload({...fixture,rows:[{...row,mfn:null,gsp:null}]});
- await expect(baseline.locator('option')).toHaveCount(1);await expect(baseline).toHaveValue('base');
+ await expect(baseline.locator('option')).toHaveCount(1);await expect(baseline).toHaveValue('applied');
  await page.goto('#comparison');await expect(page.getByRole('cell',{name:'9',exact:true}).first()).toBeVisible();
 });
 
