@@ -41,25 +41,25 @@ test('validated import supports before-after, CSV and real Excel export',async({
   const fixture={schemaVersion:1,generatedAt:'2026-12-07T00:00:00Z',status:'test',rows:[{id:'EU:01012100',jurisdiction:'EU',code:'01012100',description:'Integration test fixture',classification:'CN2023',base:12,rawDuty:'12',stage:'B3',mfn:null,gsp:null,review:'parsed',page:1,source:'https://example.org/test',notes:''}],trade:[],sources:[],coverage:{EU:{observed:1,expected:null,verified:false},ID:{observed:0,expected:null,verified:false}},limitations:['Test fixture; never distributed as official data']};
   await page.getByLabel('Import research dataset (JSON)').setInputFiles({name:'fixture.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
   await expect(page.getByRole('status')).toContainText('Local research import');
-  await page.goto('#comparison');await expect(page.getByRole('heading',{name:/Integration test fixture/})).toBeVisible();
+  await page.goto('#comparison');await page.getByLabel('Comparison baseline',{exact:true}).selectOption('base');await expect(page.getByRole('heading',{name:/Integration test fixture/})).toBeVisible();
   await expect(page.getByRole('cell',{name:'9',exact:true}).first()).toBeVisible();
   const csv=page.waitForEvent('download');await page.getByRole('button',{name:'CSV ↓',exact:true}).click();expect((await csv).suggestedFilename()).toMatch(/\.csv$/);
   const excel=page.waitForEvent('download');await page.getByRole('button',{name:'Excel ↓',exact:true}).click();expect((await excel).suggestedFilename()).toMatch(/\.xlsx$/);
   await page.getByLabel('Implementation year',{exact:true}).selectOption('3');await expect(page.getByRole('cell',{name:'0',exact:true}).first()).toBeVisible();
 });
 
-test('dated baseline options disappear and reset safely when a new import has no rates',async({page})=>{
+test('dated baseline options remain visible and missing rates stay blank',async({page})=>{
  await page.goto('#data');
  const row={id:'EU:01012100',jurisdiction:'EU',code:'01012100',description:'Dated baseline test fixture',classification:'CN2023',base:12,rawDuty:'12',stage:'B3',mfn:{value:15,date:'2026-12-01',source:'https://example.org/test'},gsp:{value:0,date:'2023-01-01',source:'https://example.org/test'},review:'parsed',page:1,source:'https://example.org/test',notes:''};
  const fixture={schemaVersion:1,generatedAt:'2026-12-07T00:00:00Z',status:'test',rows:[row],trade:[],sources:[],coverage:{EU:{observed:1,expected:null,verified:false},ID:{observed:0,expected:null,verified:false}},limitations:['Test fixture only']};
  const upload=async(data:unknown)=>page.getByLabel('Import research dataset (JSON)').setInputFiles({name:'fixture.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
  await upload(fixture);
  const baseline=page.getByLabel('Comparison baseline',{exact:true});
- await expect(baseline.locator('option')).toHaveCount(3);
+ await expect(baseline.locator('option')).toHaveCount(4);
  await baseline.selectOption('gsp');await expect(baseline).toHaveValue('gsp');
  await upload({...fixture,rows:[{...row,mfn:null,gsp:null}]});
- await expect(baseline.locator('option')).toHaveCount(1);await expect(baseline).toHaveValue('applied');
- await page.goto('#comparison');await expect(page.getByRole('cell',{name:'9',exact:true}).first()).toBeVisible();
+ await expect(baseline.locator('option')).toHaveCount(4);await expect(baseline).toHaveValue('gsp');
+ await page.goto('#comparison');await baseline.selectOption('base');await expect(page.getByRole('cell',{name:'9',exact:true}).first()).toBeVisible();
 });
 
 test('branding, current year and numbered pagination work after filtering',async({page},info)=>{
@@ -108,4 +108,13 @@ test('branding, current year and numbered pagination work after filtering',async
  await page.getByRole('button',{name:'EN',exact:true}).click();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width+1);
  await page.screenshot({path:`test-results/${info.project.name}-branding-pagination.png`,fullPage:true});
+});
+
+test('pilot roasted coffee baseline displays actual GSP and MFN separately',async({page})=>{
+ await page.goto('#tariffs');
+ await expect(page.getByLabel('Comparison baseline',{exact:true})).toHaveValue('applied');
+ await page.getByLabel('Search code or commodity',{exact:true}).fill('09012100');
+ await expect(page.locator('.table-section tbody tr').first()).toContainText('2.6');
+ await page.getByLabel('Comparison baseline',{exact:true}).selectOption('mfn');
+ await expect(page.locator('.table-section tbody tr').first()).toContainText('7.5');
 });
