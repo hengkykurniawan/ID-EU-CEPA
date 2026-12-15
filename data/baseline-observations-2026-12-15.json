@@ -1,0 +1,87 @@
+[
+  {
+    "code": "09012100",
+    "jurisdiction": "EU",
+    "classification": "CN2023",
+    "sourceClassification": "CN2026",
+    "date": "2026-12-15",
+    "mfn": 7.5,
+    "gsp": 2.6,
+    "source": "https://tarifbase.com/en/eu-tariff/09012100-coffee-whether-or-not-roasted",
+    "legalSources": [
+      "https://eur-lex.europa.eu/eli/reg_impl/2025/1926/oj/eng",
+      "https://eur-lex.europa.eu/eli/reg/2012/978/2025-01-01/eng",
+      "https://eur-lex.europa.eu/eli/reg_impl/2025/1909/oj/eng"
+    ],
+    "status": "secondary-source-observation",
+    "notes": "CN2023–CN2026 description and MFN rate reported unchanged in source history; standard GSP country list includes Indonesia. Reviewed 2026-12-15; not independent TARIC transaction certification."
+  },
+  {
+    "code": "09012200",
+    "jurisdiction": "EU",
+    "classification": "CN2023",
+    "sourceClassification": "CN2026",
+    "date": "2026-12-15",
+    "mfn": 9,
+    "gsp": 3.1,
+    "source": "https://tarifbase.com/en/eu-tariff/09012200-coffee-whether-or-not-roasted",
+    "legalSources": [
+      "https://eur-lex.europa.eu/eli/reg_impl/2025/1926/oj/eng",
+      "https://eur-lex.europa.eu/eli/reg/2012/978/2025-01-01/eng",
+      "https://eur-lex.europa.eu/eli/reg_impl/2025/1909/oj/eng"
+    ],
+    "status": "secondary-source-observation",
+    "notes": "CN2023–CN2026 description and MFN rate reported unchanged in source history; standard GSP country list includes Indonesia. Reviewed 2026-12-15; not independent TARIC transaction certification."
+  },
+  {
+    "code": "64039998",
+    "jurisdiction": "EU",
+    "classification": "CN2023",
+    "sourceClassification": "CN2026",
+    "date": "2026-12-15",
+    "mfn": 7,
+    "gsp": 3.5,
+    "source": "https://tarifbase.com/en/eu-tariff/64039998-of-24-cm-or-more-other",
+    "legalSources": [
+      "https://eur-lex.europa.eu/eli/reg_impl/2025/1926/oj/eng",
+      "https://eur-lex.europa.eu/eli/reg/2012/978/2025-01-01/eng",
+      "https://eur-lex.europa.eu/eli/reg_impl/2025/1909/oj/eng"
+    ],
+    "status": "secondary-source-observation",
+    "notes": "CN2023–CN2026 description and MFN rate reported unchanged in source history; standard GSP country list includes Indonesia. Reviewed 2026-12-15; not independent TARIC transaction certification."
+  },
+  {
+    "code": "64039993",
+    "jurisdiction": "EU",
+    "classification": "CN2023",
+    "sourceClassification": "CN2026",
+    "date": "2026-12-15",
+    "mfn": 8,
+    "gsp": 4.5,
+    "source": "https://tarifbase.com/en/eu-tariff/64039993-footwear-which-cannot-be-identified",
+    "legalSources": [
+      "https://eur-lex.europa.eu/eli/reg_impl/2025/1926/oj/eng",
+      "https://eur-lex.europa.eu/eli/reg/2012/978/2025-01-01/eng",
+      "https://eur-lex.europa.eu/eli/reg_impl/2025/1909/oj/eng"
+    ],
+    "status": "secondary-source-observation",
+    "notes": "CN2023–CN2026 description and MFN rate reported unchanged in source history; standard GSP country list includes Indonesia. Reviewed 2026-12-15; not independent TARIC transaction certification."
+  },
+  {
+    "code": "64039933",
+    "jurisdiction": "EU",
+    "classification": "CN2023",
+    "sourceClassification": "CN2026",
+    "date": "2026-12-15",
+    "mfn": 8,
+    "gsp": 4.5,
+    "source": "https://tarifbase.com/en/eu-tariff/64039933-footwear-which-cannot-be-identified",
+    "legalSources": [
+      "https://eur-lex.europa.eu/eli/reg_impl/2025/1926/oj/eng",
+      "https://eur-lex.europa.eu/eli/reg/2012/978/2025-01-01/eng",
+      "https://eur-lex.europa.eu/eli/reg_impl/2025/1909/oj/eng"
+    ],
+    "status": "secondary-source-observation",
+    "notes": "CN2023–CN2026 description and MFN rate reported unchanged in source history; standard GSP country list includes Indonesia. Reviewed 2026-12-15; not independent TARIC transaction certification."
+  }
+]
