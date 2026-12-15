@@ -34,7 +34,7 @@ export function baselineRate(row, baseline) {
   return numeric(value) ? value : null;
 }
 export function availableBaselines(rows) {
-  return ['applied','base','mfn', ...(rows.some(r=>r.jurisdiction==='EU')?['gsp']:[])];
+  return ['applied','base','mfn', ...(rows.some(r=>r.mfn2023)?['mfn2023']:[]), ...(rows.some(r=>r.jurisdiction==='EU')?['gsp']:[])];
 }
 export function compare(row, baseline, year) {
   const before = baselineRate(row, baseline), after = scheduledRate(row, year);
@@ -88,8 +88,8 @@ export function csvCell(value) {
 }
 export function csvExport(rows, baseline, year) {
   return '\uFEFF' + [
-    ['jurisdiction','code','classification','description','base_raw','stage','baseline','baseline_date','before_pct','cepa_scheduled_pct','delta_pp','change','source','pdf_page','review'],
-    ...rows.map(r => {const c=compare(r,baseline,year); return [r.jurisdiction,r.code,r.classification,r.description,r.rawDuty,r.stage,baseline,baseline==='base'?'2023-01-01':baselineObservation(r,baseline)?.date,c.before,c.after,c.delta,c.change,r.source,r.page,r.review];})
+    ['jurisdiction','code','classification','description','base_raw','stage','baseline','baseline_date','baseline_source','before_pct','cepa_scheduled_pct','delta_pp','change','source','pdf_page','review'],
+    ...rows.map(r => {const c=compare(r,baseline,year); return [r.jurisdiction,r.code,r.classification,r.description,r.rawDuty,r.stage,baseline,baseline==='base'?'2023-01-01':baselineObservation(r,baseline)?.date,baseline==='base'?r.source:baselineObservation(r,baseline)?.source,c.before,c.after,c.delta,c.change,r.source,r.page,r.review];})
   ].map(row=>row.map(csvCell).join(',')).join('\r\n');
 }
 export function validateDataset(data) {
@@ -100,7 +100,7 @@ export function validateDataset(data) {
     ids.add(r.id);
     if (!['EU','ID'].includes(r.jurisdiction) || !/^\d{8}$/.test(r.code) || typeof r.description !== 'string' || typeof r.stage !== 'string' || typeof r.classification !== 'string' || !['parsed','verified','review'].includes(r.review) || typeof r.source !== 'string' || !/^https:\/\//.test(r.source) || !Number.isInteger(r.page) || r.page < 1) throw Error('Invalid tariff line: ' + r.id);
     if (r.base !== null && !numeric(r.base)) throw Error('Invalid base rate');
-    for (const k of ['mfn','gsp']) if (r[k] !== null && (!r[k] || !numeric(r[k].value) || !/^\d{4}-\d{2}-\d{2}$/.test(r[k].date) || !/^https:\/\//.test(r[k].source))) throw Error('Missing rate provenance');
+    for (const k of ['mfn','gsp','mfn2023']) if ((k==='mfn2023'?r[k]!=null:r[k]!==null) && (!r[k] || !numeric(r[k].value) || !/^\d{4}-\d{2}-\d{2}$/.test(r[k].date) || !/^https:\/\//.test(r[k].source))) throw Error('Missing rate provenance');
   }
   const tradeKeys = new Set();
   for (const t of data.trade) {
