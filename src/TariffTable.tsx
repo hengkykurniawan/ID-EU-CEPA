@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react';
 import type {TariffLine,Baseline} from './types';
-import {compare} from './economics.mjs';
+import {compare,baselineObservation} from './economics.mjs';
 import {exportData} from './exports';
 export const fmt=(n:number|null|undefined,d=2)=>n==null?'—':n.toLocaleString('en-GB',{maximumFractionDigits:d});
 export default function TariffTable({rows,baseline,year,t,onSelect}:{rows:TariffLine[];baseline:Baseline;year:number;t:(k:string)=>string;onSelect:(r:TariffLine)=>void}) {
@@ -14,7 +14,7 @@ export default function TariffTable({rows,baseline,year,t,onSelect}:{rows:Tariff
   const exp=async(format:'csv'|'xlsx')=>{setBusy(true);setError('');try{await exportData(rows,baseline,year,format);}catch(e){setError(String(e));}finally{setBusy(false);}};
   return <section className="table-section"><div className="section-heading"><h2>{t('total')}</h2><div className="actions"><span>{rows.length.toLocaleString()} {t('rows')}</span><button disabled={busy||!rows.length} onClick={()=>exp('csv')}>CSV ↓</button><button disabled={busy||!rows.length} onClick={()=>exp('xlsx')}>Excel ↓</button></div></div>{error&&<p role="alert">{error}</p>}
     <div className="table-scroll"><table><caption className="sr-only">{t('export')} · {baseline} · {year}</caption><thead><tr>{['product','description','raw','stage','before','after','delta','status'].map(k=><th key={k} scope="col">{t(k)}</th>)}</tr></thead><tbody>
-    {rows.slice(currentPage*30,currentPage*30+30).map(r=>{const c=compare(r,baseline,year);return <tr key={r.id}><td><button className="text-button mono" onClick={()=>onSelect(r)}>{r.code}</button><small>{r.classification}</small></td><td className="description">{r.description}<small>{r.hierarchy}</small></td><td>{r.rawDuty||'—'}</td><td className="mono">{r.stage}</td><td>{fmt(c.before)}</td><td>{fmt(c.after)}</td><td className={c.change}>{fmt(c.delta)}</td><td><span className={'change '+c.change}>{t(c.change)}</span><a href={`${r.source}#page=${r.page}`} target="_blank" rel="noreferrer">PDF {r.page} ↗</a></td></tr>;})}
+    {rows.slice(currentPage*30,currentPage*30+30).map(r=>{const c=compare(r,baseline,year);return <tr key={r.id}><td><button className="text-button mono" onClick={()=>onSelect(r)}>{r.code}</button><small>{r.classification}</small></td><td className="description">{r.description}<small>{r.hierarchy}</small></td><td>{r.rawDuty||'—'}</td><td className="mono">{r.stage}</td><td>{fmt(c.before)}{baseline!=='base'&&baselineObservation(r,baseline)&&<small><a href={baselineObservation(r,baseline).source} target="_blank" rel="noreferrer">{baselineObservation(r,baseline).date} ↗</a></small>}</td><td>{fmt(c.after)}</td><td className={c.change}>{fmt(c.delta)}</td><td><span className={'change '+c.change}>{t(c.change)}</span><a href={`${r.source}#page=${r.page}`} target="_blank" rel="noreferrer">PDF {r.page} ↗</a></td></tr>;})}
     {!rows.length&&<tr><td colSpan={8}><div className="empty"><strong>{t('empty')}</strong><p>{t('emptyBody')}</p></div></td></tr>}
     </tbody></table></div><div className="pagination"><span className="page-count" aria-live="polite">{t('page')} {currentPage+1} / {pages}</span><nav className="page-controls" aria-label={t('pagination')}>
       <button disabled={currentPage===0} onClick={()=>setPage(currentPage-1)}>{t('prev')}</button>
