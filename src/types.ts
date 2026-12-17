@@ -2,7 +2,7 @@ export type Rate = { value: number; date: string; source: string } | null;
 export interface TariffLine {
   id: string; jurisdiction: 'EU'|'ID'; code: string; description: string; hierarchy?: string;
   classification: string; rawDuty: string; base: number|null; stage: string;
-  mfn: Rate; gsp: Rate; source: string; page: number; review: string; notes: string;
+  mfn: Rate; gsp: Rate; mfn2023?: Rate; source: string; page: number; review: string; notes: string;
 }
 export interface TradeRow {
   reporter: string; partner: string; direction: 'ID-EU'|'EU-ID'; year: number; code: string;
@@ -16,4 +16,4 @@ export interface Dataset {
   coverage: { EU: {expected: number|null; observed: number; verified: boolean}; ID: {expected: number|null; observed: number; verified: boolean} };
   limitations: string[];
 }
-export type Baseline = 'base'|'mfn'|'gsp';
+export type Baseline = 'base'|'mfn'|'gsp'|'applied'|'mfn2023';

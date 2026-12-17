@@ -15,12 +15,17 @@ try{
     await expect(page.locator('.error')).toHaveCount(0);
     await expect(page.locator('tbody tr .mono').first()).toBeVisible();
     await expect(page.locator('.notice')).toHaveCount(0);
-    await expect(page.getByLabel('Comparison baseline',{exact:true})).toHaveValue('base');
+    await expect(page.getByLabel('Comparison baseline',{exact:true})).toHaveValue('applied');
     await page.screenshot({path:`test-results/live-${name}.png`,fullPage:true});
     await page.goto(url+'#tariffs');
     await page.getByLabel('Search code or commodity',{exact:true}).fill('0901');
     await expect(page.locator('tbody tr').first()).toContainText('0901');
     await page.getByLabel('Implementation year',{exact:true}).selectOption('5');
+    await page.goto(url+'#origin');
+    await expect(page.getByText('HS rule groups',{exact:true})).toBeVisible();
+    await page.getByLabel('Search HS code or product',{exact:true}).fill('09012100');
+    await expect(page.getByRole('region',{name:'Matching origin rules'})).toContainText('Production from non-originating materials of any heading');
+    await page.screenshot({path:`test-results/live-origin-${name}.png`,fullPage:true});
     if(errors.length||failures.length)throw Error(JSON.stringify({name,errors,failures}));
     if(await page.evaluate(()=>document.documentElement.scrollWidth)>viewport.width+1)throw Error('Horizontal page overflow: '+name);
     console.log('Verified live app, dataset, assets, search, year filter and viewport:',name,url);

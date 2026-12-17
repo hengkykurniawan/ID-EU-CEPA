@@ -1,0 +1,26 @@
+name: Review bulk official baseline data
+on:
+  pull_request:
+    paths:
+      - 'scripts/acquire_taric_baselines.py'
+      - '.github/workflows/review-bulk-baselines.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'openpyxl==3.1.5'
+      - run: python scripts/acquire_taric_baselines.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: official-baseline-review
+          path: data/raw/baseline-review/
+          retention-days: 30

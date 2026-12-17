@@ -25,9 +25,17 @@ test('zero-value trade observations are not counted as products actually traded'
 });
 test('schema rejects duplicates and negative rates',()=>{const d={schemaVersion:1,rows:[line()],trade:[],sources:[],coverage:{}};assert.equal(validateDataset(d),d);assert.throws(()=>validateDataset({...d,rows:[line(),line()]}));assert.throws(()=>validateDataset({...d,rows:[line({base:-1})]}));});
 
-test('only populated baselines are offered, including genuine zero rates',()=>{
- assert.deepEqual(availableBaselines([line()]),['base']);
- assert.deepEqual(availableBaselines([line({mfn:{value:0},gsp:{value:2}})]),['base','mfn','gsp']);
- assert.deepEqual(availableBaselines([line({mfn:{value:null},gsp:{value:null}})]),['base']);
- assert.deepEqual(availableBaselines([line({jurisdiction:'ID',gsp:{value:0}})]),['base']);
+test('applied and MFN options remain visible even if data is missing',()=>{
+ assert.deepEqual(availableBaselines([line()]),['applied','base','mfn','gsp']);
+ assert.deepEqual(availableBaselines([line({jurisdiction:'ID'})]),['applied','base','mfn']);
 });
+test('applied 2026 baseline uses GSP if known, MFN when GSP suspended, never agreement base',()=>{
+ const mfn={value:7.5,date:'2026-12-15'},gsp={value:2.6,date:'2026-12-15'};
+ assert.equal(compare(line({code:'09012100',mfn,gsp}),'applied',0).before,2.6);
+ assert.equal(compare(line({code:'15111000',mfn,gsp}),'applied',0).before,7.5);
+ assert.equal(compare(line({code:'09012100',mfn}),'applied',0).before,null);
+ assert.equal(compare(line({code:'09012100',gsp:{...gsp,date:'2023-01-01'}}),'applied',0).before,null);
+ assert.equal(compare(line({jurisdiction:'ID',mfn}),'applied',0).before,7.5);
+});
+
+test('historical statutory MFN stays distinct from 2026 and agreement base',()=>{const r=line({jurisdiction:'ID',mfn2023:{value:5,date:'2023-01-01',source:'https://example.org/pmk'}});assert.equal(compare(r,'mfn2023',0).before,5);assert.equal(compare(r,'applied',0).before,null);assert.equal(compare(r,'base',0).before,12);assert.ok(availableBaselines([r]).includes('mfn2023'));});
