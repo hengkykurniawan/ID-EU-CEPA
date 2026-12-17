@@ -4,9 +4,10 @@ import {filterRows,validateDataset,compare,summary,availableBaselines} from './e
 import type {Dataset,TariffLine,Baseline,Source} from './types';
 import TariffTable from './TariffTable';
 import {Metrics,Evolution,Distribution,Coverage,Sectors,Commodity,Trade,Impact} from './Analytics';
-import {Methodology,Origin,Regulation,NonTariff} from './Research';
+import {Methodology,Regulation,NonTariff} from './Research';
 import {downloadBlob} from './exports';
 import DataNotice from './DataNotice';
+import OriginExplorer from './OriginExplorer';
 
 const empty:Dataset={schemaVersion:1,generatedAt:null,status:'not-loaded',rows:[],trade:[],sources,coverage:{EU:{expected:null,observed:0,verified:false},ID:{expected:null,observed:0,verified:false}},limitations:[]};
 const stored=(key:string,fallback:string)=>{try{return localStorage.getItem(key)||fallback;}catch{return fallback;}};
@@ -56,12 +57,12 @@ export default function App() {
   {module==='tariffs'&&<Distribution {...p}/>}
   {module==='comparison'&&<><Metrics {...p} trades={trades}/><Commodity {...p} selected={selected} onSelect={r=>setSelectedId(r.id)}/></>}
   {module==='winners'&&<><Distribution {...p}/><p className="note">{id?'Urutan berdasarkan pengurangan tarif, bukan estimasi kesejahteraan perusahaan atau pekerja. Kenaikan terhadap GSP dapat terjadi meskipun tarif lebih rendah dari MFN.':'Ranked by tariff reduction, not estimated welfare for firms or workers. Increases relative to GSP can coexist with reductions relative to MFN.'}</p><Sectors {...p}/></>}
-  {module==='commodities'&&<Commodity {...p} selected={selected} onSelect={r=>setSelectedId(r.id)}/>}
+  {module==='commodities'&&<><Commodity {...p} selected={selected} onSelect={r=>setSelectedId(r.id)}/>{selected&&<button onClick={()=>{setSelectedId(selected.id);location.hash='origin';}}>{id?'Lihat aturan asal produk':'View product origin rule'} ↗</button>}</>}
   {module==='sectors'&&<Sectors {...p}/>}
   {module==='timeline'&&<><Evolution {...p}/><section className="panel"><h2>{t('dutyFree')}</h2><div className="table-scroll"><table><thead><tr><th>{t('year')}</th><th>{t('dutyFree')}</th><th>{t('average')}</th><th>{t('coverage')}</th></tr></thead><tbody>{Array.from({length:16},(_,y)=>{const s=summary(rows,baseline,y);return <tr key={y}><td>{y}</td><td>{s.dutyFree}</td><td>{s.averageAfter==null?'—':s.averageAfter.toFixed(2)+'%'}</td><td>{s.coverage==null?'—':s.coverage.toFixed(1)+'%'}</td></tr>;})}</tbody></table></div></section></>}
   {['trade','weighted'].includes(module)&&<><label className="trade-year">{t('tradeYear')}<select aria-label={t('tradeYear')} value={tradeYear} onChange={e=>setTradeYear(+e.target.value)}>{Array.from({length:12},(_,i)=>2015+i).map(y=><option key={y}>{y}</option>)}</select></label><Trade {...p} trades={trades} history={allTrades} mode={module==='trade'?'trade':'weighted'}/></>}
   {module==='impact'&&<Impact {...p} selected={selected} onSelect={r=>setSelectedId(r.id)}/>}
-  {module==='origin'&&<Origin id={id}/>}{module==='regulation'&&<Regulation id={id}/>}{module==='nontariff'&&<NonTariff id={id}/>}{module==='methodology'&&<><Methodology id={id}/><SourceList dataset={dataset} id={id}/></>}
+  {module==='origin'&&<OriginExplorer id={id} rows={directionRows} direction={direction} initialCode={directionRows.find(r=>r.id===selectedId)?.code}/>}{module==='regulation'&&<Regulation id={id}/>}{module==='nontariff'&&<NonTariff id={id}/>}{module==='methodology'&&<><Methodology id={id}/><SourceList dataset={dataset} id={id}/></>}
   {module==='data'&&<><Coverage dataset={dataset} t={t}/><section className="panel"><h2>{t('assumptions')}</h2><ul>{dataset.limitations.map(l=><li key={l}>{l}</li>)}</ul><div className="actions"><button onClick={()=>downloadBlob(JSON.stringify(dataset,null,2),'cepa-observatory.json','application/json')}>{t('download')} ↓</button><label className="import-label">{t('load')}<input type="file" accept=".json,application/json" onChange={e=>importFile(e.target.files?.[0])}/></label></div><p className="note">{id?'Impor hanya diproses di browser. Tidak dikirim atau disimpan ke server.':'Imports are processed in this browser only. They are not uploaded or saved to a server.'}</p></section><SourceList dataset={dataset} id={id}/></>}
   {showTable&&<TariffTable rows={module==='winners'?[...rows].sort((a,b)=>(compare(a,baseline,year).delta??Infinity)-(compare(b,baseline,year).delta??Infinity)):rows} baseline={baseline} year={year} t={t} onSelect={choose}/>}
   <footer><span className="footer-credit">Indonesia-EU CEPA observatory. Created by Hengky Kurniawan. Submit error and mistake to hengky (at) gmail dot com</span><a href="#methodology">{t('assumptions')} ↗</a><a href="#data">{t('dataCoverage')} ↗</a></footer>

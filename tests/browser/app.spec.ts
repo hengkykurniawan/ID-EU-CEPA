@@ -118,3 +118,27 @@ test('pilot roasted coffee baseline displays actual GSP and MFN separately',asyn
  await page.getByLabel('Comparison baseline',{exact:true}).selectOption('mfn');
  await expect(page.locator('.table-section tbody tr').first()).toContainText('7.5');
 });
+
+test('origin lookup, conditional exceptions and conservative calculator',async({page})=>{
+ await page.goto('#origin');
+ const input=page.getByLabel('Search HS code or product',{exact:true});
+ await expect(page.getByText('HS rule groups',{exact:true})).toBeVisible();
+ await input.fill('09012100');
+ await expect(page.getByRole('region',{name:'Matching origin rules'})).toContainText('Production from non-originating materials of any heading');
+ await input.fill('95030000');
+ await expect(page.getByText('Simple-rule calculator',{exact:true})).toBeVisible();
+ await page.getByLabel('All non-originating input HS6 codes (comma-separated)').fill('950300');
+ await page.getByLabel('Ex-works price (EXW)').fill('100');
+ await page.getByLabel('Value of non-originating materials (VNM, same currency)').fill('60');
+ await expect(page.getByText('Simple test passed (subject to all other requirements).',{exact:false})).toBeVisible();
+ await page.getByLabel('Value of non-originating materials (VNM, same currency)').fill('61');
+ await expect(page.getByText('Simple test not met;', {exact:false})).toBeVisible();
+ await input.fill('160510');await expect(page.getByText('Crab origin quota · Appendix 3-B-1',{exact:true})).toBeVisible();
+ await input.fill('848210');await expect(page.getByText('Conditional third-country cumulation · Japan',{exact:true})).toBeVisible();
+ await input.fill('250100');await expect(page.getByText('Manual review required:',{exact:false})).toBeVisible();
+ await input.fill('880710');await expect(page.getByText('No rule found in the published ranges.',{exact:false})).toBeVisible();
+ await page.getByLabel('Trade direction',{exact:true}).selectOption('EU-ID');
+ await input.fill('160510');await expect(page.getByText('Crab origin quota · Appendix 3-B-1',{exact:true})).toHaveCount(0);
+ await input.fill('610910');await expect(page.getByText('Manual review required:',{exact:false})).toBeVisible();
+ const width=page.viewportSize()!.width;expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
+});
