@@ -86,7 +86,7 @@
     "CN2023 COMEXT observations ingested for EU27 and Netherlands; only exact CN2023 EU-import matches are comparable. BPS and BTKI concordances remain unavailable."
   ],
   "checks": {
-    "checkedAt": "2026-12-15T16:09:00.473887+00:00",
+    "checkedAt": "2026-12-17T02:12:11.832631+00:00",
     "pdfInventory": {
       "passed": true,
       "method": "Independent PyMuPDF code/page inventory versus pypdf extraction",
@@ -197,6 +197,7 @@
   },
   "comparisonCoverage": {
     "tariffLines": 21174,
+    "historicalMfn2023Numeric": 0,
     "currentMfnNumeric": 0,
     "historicalEuGspNumeric": 0,
     "euTariffLines": 9755,

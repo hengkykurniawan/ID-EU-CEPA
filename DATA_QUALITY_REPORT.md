@@ -13,6 +13,7 @@ Simple base-rate and staging comparisons: 20,100/20,100; mismatches: 0. Extracti
 
 | Comparison input | Available |
 |---|---:|
+| Independent MFN snapshot, 1 Jan 2023 | 0/21174 |
 | Dated numeric MFN rates | 0/21174 |
 | Dated historical EU GSP rates | 0/9755 |
 | Eight-digit trade observations | 15988 |
