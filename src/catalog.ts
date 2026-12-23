@@ -4,7 +4,7 @@ export const modules = [
   ['comparison','Before vs after CEPA','Sebelum dan sesudah CEPA'],['winners','Winners and losers','Penerima manfaat dan risiko'],
   ['commodities','Commodity analysis','Analisis komoditas'],['sectors','Sectoral analysis','Analisis sektoral'],
   ['timeline','Liberalisation timeline','Jadwal liberalisasi'],['trade','Bilateral trade','Perdagangan bilateral'],
-  ['weighted','Trade-weighted tariffs','Tarif tertimbang perdagangan'],['impact','Economic impact & duty savings','Dampak ekonomi & penghematan bea'],
+  ['preferences','GSP preference utilisation','Pemanfaatan preferensi GSP'],['weighted','Trade-weighted tariffs','Tarif tertimbang perdagangan'],['impact','Economic impact & duty savings','Dampak ekonomi & penghematan bea'],
   ['origin','Rules of origin','Ketentuan asal barang'],['regulation','EUDR & CBAM','EUDR & CBAM'],
   ['nontariff','Non-tariff benefits','Manfaat nontarif'],
   ['data','Data centre','Pusat data'],['methodology','Methodology & references','Metodologi & referensi']
@@ -14,6 +14,7 @@ export const sources = [
  ...[1,2,3,4,5,6].map(i=>({id:`council-add-${i}`,title:`Council · ST 11310/26 ADD ${i}`,url:`https://data.consilium.europa.eu/doc/document/ST-11310-2026-ADD-${i}/en/pdf`,status:'pending'})),
  {id:'taric',title:'European Commission · TARIC',url:'https://ec.europa.eu/taxation_customs/dds2/taric/taric_consultation.jsp?Lang=en',status:'not ingested'},
  {id:'comext',title:'Eurostat · COMEXT API documentation',url:'https://ec.europa.eu/eurostat/web/user-guides/data-browser/api-data-access/api-detailed-guidelines/prefixed-datasets',status:'not ingested'},
+ {id:'gsp-use',title:'Eurostat · actual tariff preference use (DS-059339)',url:'https://ec.europa.eu/eurostat/api/dissemination/files?format=csv&dir=comext%2FCOMEXT_DATA%2FPREFERENCES',status:'observed trade values; see GSP preference utilisation'},
  {id:'bps',title:'BPS · Foreign trade',url:'https://www.bps.go.id/en/subject/8/export-import.html',status:'not ingested'},
  {id:'insw',title:'Indonesia National Single Window · INTR',url:'https://insw.go.id/intr',status:'not ingested'},
  {id:'seo',title:'SEO Amsterdam Economics · CEPA assessment (2026)',url:'https://www.government.nl/documents/2026/10/01/2026-111-estimated-economic-effects-of-eu-indonesia-cepa',status:'reference'},
