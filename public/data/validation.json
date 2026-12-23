@@ -1,6 +1,6 @@
 {
   "checks": {
-    "checkedAt": "2026-12-17T02:12:11.832631+00:00",
+    "checkedAt": "2026-12-23T18:26:53.180301+00:00",
     "pdfInventory": {
       "passed": true,
       "method": "Independent PyMuPDF code/page inventory versus pypdf extraction",

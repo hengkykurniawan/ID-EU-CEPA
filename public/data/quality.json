@@ -83,10 +83,11 @@
     "Product-specific origin rules require reading Annex 3-B; no automatic origin eligibility determination.",
     "Scenario years are relative to entry into force; no legal calendar start date is assumed.",
     "PDF inventory is checked independently; external CN/BTKI code-list reconciliation and legal applicability remain separate checks.",
-    "CN2023 COMEXT observations ingested for EU27 and Netherlands; only exact CN2023 EU-import matches are comparable. BPS and BTKI concordances remain unavailable."
+    "CN2023 COMEXT observations ingested for EU27 and Netherlands; only exact CN2023 EU-import matches are comparable. BPS and BTKI concordances remain unavailable.",
+    "Pilot MFN/GSP observations from secondary TARIC mirror, checked 15 Dec 2026; no independent official transaction certification. See each baseline source. Other missing observations remain null."
   ],
   "checks": {
-    "checkedAt": "2026-12-17T02:12:11.832631+00:00",
+    "checkedAt": "2026-12-23T18:26:53.180301+00:00",
     "pdfInventory": {
       "passed": true,
       "method": "Independent PyMuPDF code/page inventory versus pypdf extraction",
@@ -198,8 +199,8 @@
   "comparisonCoverage": {
     "tariffLines": 21174,
     "historicalMfn2023Numeric": 0,
-    "currentMfnNumeric": 0,
-    "historicalEuGspNumeric": 0,
+    "currentMfnNumeric": 5,
+    "historicalEuGspNumeric": 5,
     "euTariffLines": 9755,
     "trade8DigitObservations": 15988,
     "trade8DigitPartitions": [

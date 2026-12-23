@@ -14,8 +14,8 @@ Simple base-rate and staging comparisons: 20,100/20,100; mismatches: 0. Extracti
 | Comparison input | Available |
 |---|---:|
 | Independent MFN snapshot, 1 Jan 2023 | 0/21174 |
-| Dated numeric MFN rates | 0/21174 |
-| Dated historical EU GSP rates | 0/9755 |
+| Dated numeric MFN rates | 5/21174 |
+| Dated historical EU GSP rates | 5/9755 |
 | Eight-digit trade observations | 15988 |
 
 Trade partitions: EU27_2020 / EU-ID / 2023 / CN2023; EU27_2020 / ID-EU / 2023 / CN2023; NL / EU-ID / 2023 / CN2023; NL / ID-EU / 2023 / CN2023.
@@ -29,5 +29,6 @@ PDF extraction checks do not certify legal applicability, external nomenclature 
 - Scenario years are relative to entry into force; no legal calendar start date is assumed.
 - PDF inventory is checked independently; external CN/BTKI code-list reconciliation and legal applicability remain separate checks.
 - CN2023 COMEXT observations ingested for EU27 and Netherlands; only exact CN2023 EU-import matches are comparable. BPS and BTKI concordances remain unavailable.
+- Pilot MFN/GSP observations from secondary TARIC mirror, checked 15 Dec 2026; no independent official transaction certification. See each baseline source. Other missing observations remain null.
 
 Evidence: `public/data/quality.json`, `public/data/validation.json`, `public/data/line-trade-acquisition.json`, `public/data/taric-acquisition.json`.
