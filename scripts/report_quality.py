@@ -41,6 +41,9 @@ def refresh_reports():
     data['limitations'] = list(dict.fromkeys(data['limitations']))
     if coverage['trade8DigitObservations']:
         data['limitations'] = [s for s in data['limitations'] if 'No validated line-level COMEXT/BPS joins' not in s]
+    data['limitations'] = [s for s in data['limitations'] if 'no legal calendar start date is assumed' not in s]
+    data['limitations'].append('CEPA provisional application begins 1 January 2027 (Council ST 16330/26); Year 0 is 2027. Scheduled rates are not certified transaction quotes.')
+    data['limitations'] = list(dict.fromkeys(data['limitations']))
     quality_path = PUBLIC / 'quality.json'
     quality = json.loads(quality_path.read_text(encoding='utf-8')) if quality_path.exists() else {}
     ids = collections.Counter(r['id'] for r in rows)
@@ -50,6 +53,9 @@ def refresh_reports():
                    nonAdValorem=sum(r['base'] is None for r in rows),
                    stageCounts=dict(collections.Counter(r['stage'] for r in rows)),
                    complete=False, limitations=data['limitations'])
+    pref = PUBLIC / 'preferences' / 'manifest.json'
+    if pref.exists():
+        quality['observedPreferenceUsage'] = json.loads(pref.read_text(encoding='utf-8'))
     path.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     quality_path.write_text(json.dumps(quality, ensure_ascii=False, indent=2), encoding='utf-8')
     passed = checks.get('pdfInventory', {}).get('passed', False)
