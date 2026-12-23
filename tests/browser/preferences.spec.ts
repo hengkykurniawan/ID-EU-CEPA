@@ -17,6 +17,6 @@ test('observed GSP CN8 data, filters, source breakdown and export',async({page})
 test('confirmed calendar and launch claim guidance are not presented as full entry into force',async({page})=>{
  await page.goto('#tariffs');await expect(page.getByRole('option',{name:'Year 0 · 2027 · provisional application'})).toHaveCount(1);
  await page.goto('#origin');await page.getByLabel('Search HS code or product',{exact:true}).fill('09012100');
- await expect(page.getByRole('option',{name:'Importer knowledge: unavailable until 23 Dec 2027'})).toBeDisabled();
+ await expect(page.getByRole('option',{name:'Importer knowledge: unavailable until 23 Dec 2027'})).toHaveAttribute('disabled','');
  await expect(page.getByText('Transition from GSP to CEPA on 1 January 2027',{exact:true})).toBeVisible();
 });
