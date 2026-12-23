@@ -26,9 +26,9 @@ PDF extraction checks do not certify legal applicability, external nomenclature 
 - Historical GSP and current MFN observations are not ingested. Agreement base rates are not substitutes.
 - Specific, compound, entry-price and TRQ duties remain raw; conditional duties are not converted to ad valorem equivalents.
 - Product-specific origin rules require reading Annex 3-B; no automatic origin eligibility determination.
-- Scenario years are relative to entry into force; no legal calendar start date is assumed.
 - PDF inventory is checked independently; external CN/BTKI code-list reconciliation and legal applicability remain separate checks.
 - CN2023 COMEXT observations ingested for EU27 and Netherlands; only exact CN2023 EU-import matches are comparable. BPS and BTKI concordances remain unavailable.
 - Pilot MFN/GSP observations from secondary TARIC mirror, checked 15 Dec 2026; no independent official transaction certification. See each baseline source. Other missing observations remain null.
+- CEPA provisional application begins 1 January 2027 (Council ST 16330/26); Year 0 is 2027. Scheduled rates are not certified transaction quotes.
 
 Evidence: `public/data/quality.json`, `public/data/validation.json`, `public/data/line-trade-acquisition.json`, `public/data/taric-acquisition.json`.
