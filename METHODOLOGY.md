@@ -6,7 +6,7 @@ Percent rates are percentage points: `12` means 12%, not 0.12. Change is after m
 
 ## Annual staging
 
-Annex 2-A defines Year 0 as the calendar year of entry into force. Later reductions take effect on 1 January. No actual implementation date is assumed by this application.
+Annex 2-A defines Year 0 as the calendar year of entry into force. Later reductions take effect on 1 January. Council notice ST 16330/26 confirms provisional application on 1 January 2027, so Year 0 = 2027 and subsequent stages begin on 1 January of the corresponding year. Full entry into force remains legally distinct. See https://data.consilium.europa.eu/doc/document/ST-16330-2026-INIT/en/pdf.
 
 | Category | Scenario calculation |
 |---|---|
